@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN" translate="no">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'"
+    />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="theme-color" content="#fbfaf5" />
+    <meta
+      name="description"
+      content="知己，一间私人的自我探索与生活手记室。复盘一件事、理清一个选择，也留住美好的日常。默认不保存。"
+    />
+    <title>知己 · 好好生活</title>
+    <link rel="icon" href="./art/logo.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./style.css" />
+    <script type="module" src="./app.mjs"></script>
+  </head>
+  <body>
+    <header>
+      <div class="frame bar">
+        <button class="brand" data-go="home" aria-label="知己首页">
+          <img width="44" height="44" alt="" src="./art/logo.svg" />知己
+        </button>
+        <nav aria-label="主导航">
+          <button data-go="home">首页</button><button data-go="explore">自我探索</button
+          ><button data-go="journal">我的手记</button><button data-go="about">关于知己</button>
+        </nav>
+        <div class="tools">
+          <button data-do="help" aria-label="寻求帮助" title="寻求帮助">
+            <span data-icon="help"></span><span class="opt">寻求帮助</span></button
+          ><button data-go="privacy" aria-label="隐私设置"><span data-icon="shield"></span>隐私设置</button>
+        </div>
+      </div>
+    </header>
+    <main tabindex="-1">
+      <noscript
+        >知己需要 JavaScript 才能运行。这里不提供急救服务，若有即时危险，请联系当地紧急服务。</noscript
+      >
+    </main>
+    <footer>
+      <div class="frame foot">
+        <span>知己 · 好好生活是一种能力</span
+        ><span>成人自助预览版，不能代替专业咨询或医疗服务。<button data-do="help">紧急求助</button></span>
+      </div>
+    </footer>
+    <dialog aria-labelledby="modal-title"></dialog>
+    <div class="toast" role="status"></div>
+  </body>
+</html>

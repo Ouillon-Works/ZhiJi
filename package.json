@@ -1,0 +1,15 @@
+{
+  "name": "zhiji-web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/core.test.mjs",
+    "format": "prettier --write --single-quote --print-width 110 docs/*.mjs docs/*.css docs/index.html tests/*.mjs tools/paint.html",
+    "offline": "python tools/package.py"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.1",
+    "prettier": "3.10.3"
+  }
+}

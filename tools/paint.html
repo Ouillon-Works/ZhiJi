@@ -1,0 +1,457 @@
+<!doctype html><meta charset="utf-8" /><canvas width="3200" height="1120"></canvas>
+<script>
+  // Original lakeshore. All geometry in the 1600 × 560 design grid, rendered at 2x.
+  const canvas = document.querySelector('canvas'),
+    c = canvas.getContext('2d', { willReadFrequently: true });
+  c.scale(2, 2);
+  let seed = 791;
+  const r = (n = 1) => {
+      seed = (seed * 16807) % 2147483647;
+      return (seed / 2147483647) * n;
+    },
+    pick = (a) => a[Math.floor(r(a.length))];
+  function rect(x, y, w, h, color) {
+    c.fillStyle = color;
+    c.fillRect(x, y, w, h);
+  }
+  function oval(x, y, w, h, color, angle = 0) {
+    c.fillStyle = color;
+    c.beginPath();
+    c.ellipse(x, y, w, h, angle, 0, 7);
+    c.fill();
+  }
+  function path(d, col, line = 0) {
+    const p = new Path2D(d);
+    if (line) {
+      c.strokeStyle = col;
+      c.lineWidth = line;
+      c.lineJoin = c.lineCap = 'round';
+      c.stroke(p);
+    } else {
+      c.fillStyle = col;
+      c.fill(p);
+    }
+  }
+  function grad(x, y, X, Y, ...cols) {
+    const g = c.createLinearGradient(x, y, X, Y);
+    cols.forEach((v, i) => g.addColorStop(i / (cols.length - 1), v));
+    return g;
+  }
+  function at(x, y, s, draw) {
+    c.save();
+    c.translate(x, y);
+    c.scale(s, s);
+    draw();
+    c.restore();
+  }
+  function glow(x, y, size, col) {
+    let g = c.createRadialGradient(x, y, 0, x, y, size);
+    g.addColorStop(0, col);
+    g.addColorStop(1, col.slice(0, 7) + '00');
+    rect(x - size, y - size, 2 * size, 2 * size, g);
+  }
+  rect(0, 0, 1600, 560, grad(0, 0, 0, 340, '#b7dbe1', '#e0eee4', '#fef4cc'));
+  glow(1060, 175, 323, '#fff8d799');
+  oval(1060, 155, 48, 48, '#fff8d9');
+  glow(1060, 155, 101, '#fff8dbaa');
+  function cloud(x, y, s) {
+    at(x, y, s, () => {
+      const col = '#fffef2a8';
+      path(
+        'M-182 0 Q-155 -10 -108 -10 Q-88 -32 -53 -25 C-39 -69 30 -68 49 -28 Q100 -33 105 -15 Q141 -20 165 -4 Q196 -2 191 0 Q6 6 -182 0',
+        col,
+      );
+      for (let i = 0; i < 9; i++) oval(r(360) - 180, 8 + r(10), r(64) + 7, r(2), col);
+    });
+  }
+  cloud(804, 121, 0.91);
+  cloud(1258, 94, 0.5);
+  cloud(575, 62, 0.61);
+  cloud(874, 181, 0.38);
+  cloud(1202, 181, 0.23);
+  for (let [x, y, k] of [
+    [935, 102, 1],
+    [970, 82, 0.64],
+    [909, 82, 0.42],
+    [1131, 133, 0.58],
+    [1152, 123, 0.36],
+  ])
+    at(x, y, k, () => path('M-13 -6Q-5 -7 0 0Q4 -10 14 -11Q4 -7 1 3L-1 3Q-5 -3 -13 -6', '#416861'));
+  // ridgelines and mist
+  function ridge(pts, top, bottom, rough = 2, pine = false) {
+    const line = [];
+    for (let k = 1; k < pts.length; k++) {
+      let [x, y] = pts[k - 1],
+        [X, Y] = pts[k];
+      for (let i = x; i < X; i++) {
+        const a = (i - x) / (X - x),
+          b = y + (Y - y) * (a * 0.66 + (0.34 * (1 - Math.cos(a * Math.PI))) / 2);
+        line[i] =
+          b + rough * (0.5 * Math.sin(i / 15) + 0.4 * Math.cos(i / 7) + 0.17 * Math.cos(i / 3) + r(0.52));
+      }
+    }
+    c.beginPath();
+    c.moveTo(0, 560);
+    line.forEach((y, x) => c.lineTo(x, y));
+    c.lineTo(1600, 560);
+    c.fillStyle = grad(0, 165, 0, 332, top, bottom);
+    c.fill();
+    if (pine)
+      line.forEach((y, x) => {
+        if (r() < 0.6) {
+          let s = r(pine);
+          path(`M${x - s * 0.25} ${y + 2}l${s * 0.25} ${-s - 2}l${s * 0.24} ${s + 3}`, bottom);
+        }
+      });
+    return line;
+  }
+  ridge(
+    [
+      [0, 245],
+      [700, 202],
+      [876, 171],
+      [943, 215],
+      [987, 205],
+      [1040, 232],
+      [1080, 219],
+      [1170, 177],
+      [1320, 217],
+      [1600, 130],
+    ],
+    '#accecf',
+    '#f1efd3',
+    3,
+  );
+  ridge(
+    [
+      [0, 254],
+      [684, 208],
+      [768, 221],
+      [837, 202],
+      [903, 237],
+      [952, 224],
+      [1055, 262],
+      [1142, 223],
+      [1240, 203],
+      [1352, 230],
+      [1600, 150],
+    ],
+    '#8bb6c1',
+    '#d6e4cf',
+    3,
+  );
+  ridge(
+    [
+      [0, 200],
+      [640, 155],
+      [746, 195],
+      [826, 237],
+      [896, 250],
+      [984, 284],
+      [1080, 284],
+      [1175, 251],
+      [1270, 244],
+      [1400, 180],
+      [1600, 165],
+    ],
+    '#71a5aa',
+    '#bdd5bd',
+    2,
+  );
+  ridge(
+    [
+      [0, 258],
+      [615, 197],
+      [755, 259],
+      [853, 281],
+      [945, 305],
+      [1030, 312],
+      [1080, 311],
+      [1190, 290],
+      [1220, 275],
+      [1320, 252],
+      [1480, 240],
+      [1600, 228],
+    ],
+    '#6c9b99',
+    '#94b8a7',
+    2,
+    5,
+  );
+  const shore = ridge(
+    [
+      [0, 252],
+      [613, 243],
+      [755, 290],
+      [860, 311],
+      [926, 321],
+      [1038, 323],
+      [1140, 318],
+      [1280, 303],
+      [1400, 268],
+      [1600, 257],
+    ],
+    '#639689',
+    '#75a794',
+    1,
+    8,
+  );
+  function house(x, y, s) {
+    at(x, y, s, () => {
+      rect(0, -9, 15, 10, '#faf0cd');
+      rect(10, -9, 5, 10, '#e0d2aa');
+      path('M-2 -9L3 -15L12 -15L17 -9Z', '#bf764c');
+      rect(2, -5, 2.6, 3, '#6b7c6b');
+      rect(7, -5, 2, 6, '#627b76');
+    });
+  }
+  for (let i = 0; i < 16; i++) {
+    const x = 1170 + Math.floor(r(120));
+    house(x, shore[x] + 4 + r(4), 0.4 + r(0.43));
+  }
+  rect(0, 326, 1600, 205, grad(0, 326, 0, 480, '#b9dcd3', '#72b8b9', '#5a9fa9'));
+  glow(1052, 322, 105, '#fff6c574');
+  for (let i = 0; i < 1260; i++) {
+    let x = r(1600),
+      y = 327 + Math.pow(r(), 1.65) * 150;
+    oval(x, y, 2 + r(29), 0.16 + r(0.8), pick(['#f4fff559', '#e2f0d658', '#579f9f37', '#f8fffba1']));
+  }
+  for (let i = 0; i < 95; i++) {
+    let x = 1060 + (r() - 0.5) * (95 + r(105)),
+      y = 326 + r(73);
+    oval(x, y, 1 + r(13), r(0.85), '#fffad9bf');
+  }
+  function boat(x, y, s) {
+    at(x, y, s, () => {
+      path('M-19 0L15 0L11 4L-12 4Z', '#596a59');
+      path('M1 -39L2 -2L-16 -2Q-5 -23 1 -39', '#fffde9');
+      path('M4 -33L14 -3L4 -3Z', '#fae8c1');
+      path('M2 0V-40', '#7c826b', 0.9);
+      for (let i = 0; i < 16; i++) oval(r(10) - 5, 6 + r(18), r(9), r(1), '#fff5d57a');
+    });
+  }
+  boat(986, 367, 0.92);
+  boat(1113, 346, 0.43);
+  function pine(x, y, s, col) {
+    at(x, y, s, () => {
+      path('M-1 2L0 -54L2 2Z', col);
+      for (let j = 0; j < 7; j++) {
+        let a = -63 + 7 * j,
+          w = 4 + j * 1.5;
+        path(
+          `M0 ${a} Q${-w / 2} ${a + 11} ${-w} ${a + 15}L-2 ${a + 14}L-3 ${a + 17}L${w} ${a + 16}Q${w / 2} ${a + 10} 0 ${a}`,
+          col,
+        );
+      }
+    });
+  }
+  function shoregrove(x, y, w, h, col) {
+    for (let i = 0; i < w; i += 1 + r(4)) {
+      let X = x + i,
+        Y = y - (i / w) ** 1.7 * h,
+        t = r(0.68) + 0.18;
+      if (r() < 0.56) pine(X, Y + 2, t * (i / w + 0.3), col);
+      else oval(X, Y, 3 + r(10), 4 + r(9), col);
+    }
+    path(`M${x} ${y}Q${x + w * 0.72} ${y} ${x + w} ${y - h}V${y + 4}H${x}Z`, col);
+    oval(x + w / 2, y + 4, w * 0.55, 3, col);
+  }
+  shoregrove(1156, 343, 446, 57, '#548974');
+  shoregrove(1224, 364, 390, 42, '#3a7569');
+  c.save();
+  c.translate(1600, 0);
+  c.scale(-1, 1);
+  shoregrove(712, 354, 900, 87, '#649580');
+  shoregrove(770, 382, 850, 66, '#488978');
+  c.restore();
+  for (let i = 0; i < 46; i++) {
+    let x = 570 + r(208);
+    pine(x, 395 + (776 - x) * 0.18, 0.65 + r(0.95), '#437e68');
+  }
+  // Sunlit banks. Short directional strokes build the painted grass.
+  function bank(d, colors, dark, start = 373) {
+    path(d, grad(0, start, 0, 570, ...colors));
+    c.save();
+    c.clip(new Path2D(d));
+    for (let i = 0; i < 8800; i++) {
+      let x = r(1600),
+        y = start + r(574 - start);
+      oval(x, y, 1 + r(11), 0.5 + r(1.3), pick(dark), -0.2 + r(0.2));
+    }
+    c.restore();
+  }
+  bank('M0 360Q463 332 724 413T1230 425L1600 560H0Z', ['#bed185', '#8eb668'], ['#fff07b4a', '#45875340']);
+  const meadow = 'M0 486C306 489 685 472 929 435S1260 392 1350 386Q1488 364 1610 330V570H0Z';
+  bank(meadow, ['#cbd664', '#a7c15c', '#80ac59'], ['#fff6a13d', '#47854839', '#dbea7045']);
+  path(
+    'M625 560C680 506 894 491 989 460S932 418 1128 406Q1040 416 1061 426C1175 470 830 499 852 560',
+    '#f5dd9d',
+  );
+  path('M780 560C769 522 942 497 988 484C934 512 815 525 811 560', '#f8edbc');
+  function tuft(x, y, h, col) {
+    c.beginPath();
+    c.moveTo(x, y);
+    c.quadraticCurveTo(x + 0.1 * h, y - h * 0.68, x + (r() - 0.57) * h, y - h);
+    c.lineTo(x + h * 0.21, y);
+    c.fillStyle = col;
+    c.fill();
+  }
+  for (let i = 0; i < 1420; i++) {
+    let x = 804 + r(800),
+      y = 463 - (x - 804) * 0.155 + Math.pow(r(), 1.75) * 170;
+    if (x > 1102 || y < 437 || y > 522)
+      tuft(x, y, 2 + r(10), pick(['#73933f8a', '#e4e273', '#5b9849a4', '#97b858']));
+  }
+  path(
+    'M1320 390C1402 368 1521 362 1611 334L1610 422Q1486 432 1416 426T1328 413L1246 421L1309 407L1290 402Z',
+    '#577f49ad',
+  );
+  for (let i = 0; i < 200; i++) {
+    let x = 1280 + r(330);
+    oval(x, 413 - r(35) - (x - 1340) * 0.11, r(25), r(4), pick(['#4a7b49', '#61904a', '#869f45']), -0.13);
+  }
+  // tree at the bend, with negative spaces between branches
+  const bark = '#594c37';
+  path(
+    'M1387 393Q1432 368 1429 317C1425 260 1441 244 1411 205C1377 160 1329 189 1280 134Q1318 162 1374 157C1326 115 1329 78 1283 61Q1329 72 1340 111L1381 151Q1405 163 1425 184Q1446 196 1432 139L1408 32L1441 90L1466 188Q1504 158 1516 116T1576 43Q1545 95 1536 132T1471 230Q1450 301 1478 367L1505 384L1463 377L1453 382L1432 381Z',
+    bark,
+  );
+  path(
+    'M1402 386Q1443 369 1439 305T1431 223Q1413 174 1368 165Q1445 177 1453 232Q1438 287 1457 361Z',
+    '#856638',
+  );
+  path('M1462 365Q1440 269 1487 205Q1450 274 1480 368', '#433f32');
+  for (let [x, y, u, v] of [
+    [1387, 168, 1291, 182],
+    [1398, 170, 1388, 67],
+    [1318, 158, 1230, 107],
+    [1456, 146, 1496, 44],
+    [1480, 207, 1590, 133],
+    [1503, 189, 1601, 177],
+    [1335, 118, 1276, 94],
+    [1440, 199, 1411, 114],
+  ])
+    path(`M${x} ${y}Q${x * 0.57 + u * 0.43} ${y - 33} ${u} ${v}`, bark, 4);
+  function cluster(x, y, w, h, palette) {
+    for (let j = 0; j < 85; j++) {
+      let a = r(6.283),
+        d = Math.sqrt(r()),
+        X = x + w * d * Math.cos(a),
+        Y = y + h * d * Math.sin(a);
+      let rad = 3 + r(14);
+      oval(X, Y, rad * 1.2, rad, pick(palette), r(1));
+    }
+    for (let j = 0; j < 210; j++) {
+      let a = r(6.283),
+        d = Math.sqrt(r()) * 1.28;
+      oval(x + w * d * Math.cos(a), y + h * d * Math.sin(a), 1 + r(6), 1 + r(3), pick(palette), r(4));
+    }
+  }
+  let dark = ['#316947', '#2b5a41', '#3c774b', '#426e38'],
+    mid = ['#4a8041', '#5f9040', '#548537', '#87a33d'],
+    lime = ['#aec54b', '#88ae47', '#a0b538', '#dad95a'];
+  for (let [x, y, w, h] of [
+    [1265, 107, 92, 41],
+    [1382, 73, 139, 80],
+    [1500, 78, 150, 90],
+    [1585, 150, 87, 77],
+    [1361, 114, 64, 38],
+    [1300, 167, 41, 19],
+    [1200, 85, 53, 36],
+    [1240, 22, 98, 66],
+    [1192, 127, 29, 16],
+    [1422, 6, 54, 67],
+    [1583, 232, 27, 17],
+  ]) {
+    cluster(x, y, w, h, dark);
+    cluster(x - 9, y - 0.46 * h, w * 0.97, h * 0.88, mid);
+    cluster(x - w * 0.69, y - h * 0.61, w * 0.5, h * 0.45, lime);
+  }
+  for (let i = 0; i < 38; i++) {
+    oval(1135 + r(280), 147 + r(84), 1 + r(4), 1 + r(1), pick(mid), r(5));
+  }
+  // Friends on the hillside, back view
+  at(1220, 416, 1.1, () => {
+    oval(6, 1, 58, 6, '#5879439e');
+    path('M-5 -18L-28 -30Q-39 -32 -45 -17L-60 -6L-57 0L-38 -5L-25 -14L-20 0L9 -1Z', '#244b4b');
+    path('M-38 -12L-56 -5L-52 -2L-35 -5L-22 -15L-27 -22Z', '#456763');
+    path('M-56 -10L-61 -8L-68 -9Q-73 -6 -68 -4L-56 0Z', '#73452e');
+    path(
+      'M-13 -58Q1 -63 12 -54Q21 -44 17 -32L28 -8L35 -3L29 -2L22 -5L10 -21L9 -8Q-6 -3 -21 -12L-27 -34L-36 -33L-36 -38L-24 -44Z',
+      '#f7e1bb',
+    );
+    path('M-17 -54Q-21 -40 -35 -41L-32 -36L-14 -40L-7 -55Z', '#fff2d4');
+    path('M-14 -60Q-28 -68 -16 -81Q-4 -93 7 -80Q17 -69 6 -51Q4 -45 -11 -51Z', '#3e392d');
+    path('M-17 -57Q1 -52 7 -57L5 -50L-10 -47L-36 -52L-51 -48Q-46 -55 -34 -56L-21 -54Z', '#d06236');
+    path('M-11 -42Q-11 -53 3 -52Q13 -52 15 -40L19 -11Q11 -5 -9 -9L-13 -36Z', '#a84128');
+    path('M-8 -41Q-5 -54 7 -48L13 -37V-15L-8 -14Z', '#d66635');
+    path('M-6 -28L11 -31L13 -16L-6 -15Z', '#ee8a46');
+    path('M-5 -24L10 -26', '#a34e2f', 1);
+    path('M-9 -47Q-19 -53 -19 -32', '#854b32', 3);
+    oval(-7, -77, 27, 5, '#bd8436', -0.11);
+    path('M-23 -77Q-23 -96 -12 -96Q4 -99 7 -78Z', '#f1b94e');
+    path('M-23 -81Q-10 -79 6 -85L7 -80Q0 -76 -23 -77Z', '#ab572d');
+    oval(-8, -77, 26, 2.4, '#e8a13f', -0.09);
+  });
+  at(1284, 408, 1.04, () => {
+    oval(3, 2, 26, 4, '#51714394');
+    path(
+      'M-5 -16Q-2 -25 -12 -33L-18 -36L-14 -43L-13 -51L-7 -46L0 -46L6 -53L8 -41Q14 -17 16 -11Q29 -21 24 -27Q38 -22 29 -8Q22 1 10 -1H-11Z',
+      '#bf7334',
+    );
+    path('M-12 -42L-9 -49L-4 -45L1 -45L6 -51L7 -38L0 -32L-9 -34Z', '#e99a3d');
+    path('M-10 -35Q4 -29 10 -36L7 -28L-7 -27L-12 -22Z', '#fff3c9');
+    path('M0 -23Q10 -29 11 -12L12 -3H-3Z', '#e9a446');
+    path('M21 -16Q28 -22 24 -28Q34 -25 31 -16Z', '#f8d999');
+  });
+  // foreground daisies and leafy groups
+  for (let i = 0; i < 680; i++) {
+    let x = 700 + r(910),
+      y = 455 + r(116) - (x - 950) * 0.09;
+    if (x < 1090 && y < 525) continue;
+    let w = 1 + r(2.3);
+    oval(x, y, w, w * 0.64, pick(['#fff5c9', '#fffde4', '#ffdc42', '#de843c']));
+  }
+  function wild(x, y, s) {
+    let h = 15 + r(45);
+    at(x, y, s, () => {
+      let dx = r(28) - 18;
+      path(`M0 0Q0 ${-h * 0.5} ${dx} ${-h}`, '#527139', 1.45);
+      oval(dx * 0.35 + 4, -h * 0.37, 8, 2, '#50743d', -0.66);
+      let wh = pick(['#fff8e2', '#fffbe8', '#ffc137']);
+      for (let j = 0; j < 6; j++) {
+        let a = j * 1.05;
+        oval(dx + Math.cos(a) * 3.7, -h + Math.sin(a) * 2.7, 3.7, 2.3, wh, a);
+      }
+      oval(dx, -h, 2.7, 2, '#df8d26');
+    });
+  }
+  for (let i = 0; i < 410; i++) {
+    let x = 1080 + r(540),
+      y = 561 + r(46) - (x - 1160) * 0.14;
+    tuft(x, y, 5 + r(68), pick(['#42744b', '#4c8035', '#93b73f', '#48793e', '#306848']));
+  }
+  for (let i = 0; i < 94; i++) {
+    let x = 1030 + r(600);
+    wild(x, 557 + r(72) - (x - 1200) * 0.136, 0.7 + r(1.1));
+  }
+  for (let i = 0; i < 29; i++) wild(860 + r(140), 560 + r(29), r(0.84) + 0.3);
+  // Morning paper at left blends the writing surface into the panorama.
+  const veil = c.createLinearGradient(120, 0, 908, 0);
+  [
+    [0, '#faf9ee'],
+    [0.32, '#faf9eef4'],
+    [0.55, '#faf9eed7'],
+    [0.74, '#faf9ee8e'],
+    [1, '#faf9ee00'],
+  ].forEach((a) => veil.addColorStop(...a));
+  rect(0, 0, 1600, 560, veil);
+  const image = c.getImageData(0, 0, 3200, 1120),
+    data = image.data;
+  for (let i = 0; i < data.length; i += 4) {
+    let x = (i / 4) % 3200;
+    let z = (r() + r() + r() - 1.5) * (x < 1600 ? 4 + x * 0.006 : 17);
+    for (let k = 0; k < 3; k++) data[i + k] += z;
+  }
+  c.putImageData(image, 0, 0);
+</script>
