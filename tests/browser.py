@@ -14,6 +14,7 @@ with sync_playwright() as pw:
     if url.startswith("file:"):
         page.context.set_offline(True)
     page.set_default_timeout(6000)
+    page.set_default_navigation_timeout(90000)
     errors = []
     traffic = []
     page.on("pageerror", lambda e: errors.append(str(e)))
@@ -38,31 +39,88 @@ with sync_playwright() as pw:
     def vault():
         return page.evaluate('localStorage.getItem("zhiji:sealed:v1")')
 
+    def welcome():
+        page.goto(url, wait_until="networkidle")
+        expect(page.locator("h1")).to_contain_text("值得学习的能力")
+        assert not page.locator("main textarea").count()
+        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+
+    welcome()
+    shot("welcome")
+    click("寻求帮助")
+    expect(page.get_by_role("dialog")).to_contain_text("需要及时帮助")
+    page.keyboard.press("Escape")
+    click("查看使用引导")
+    expect(page.locator("main")).to_contain_text("虚构示例")
+    click("佛教")
+    expect(page.locator("#sample")).to_contain_text("自责")
+    click("道教")
+    expect(page.locator("#sample")).to_contain_text("催")
+    shot("walkthrough")
+    click("进入首页")
+    assert page.evaluate('localStorage.getItem("zhiji:onboarding:v1")') == "1"
     home()
     shot("desktop")
+    area().fill("草稿里的个人文字")
+    click("使用引导")
+    click("返回首页")
+    expect(area()).to_have_value("草稿里的个人文字")
+    area().fill("我正在被打")
+    click("AI 帮我梳理")
+    expect(page.locator("dialog")).to_contain_text("安全")
+    page.keyboard.press("Escape")
+    area().fill("我喜欢之前的工作，现在想转行")
+    click("AI 帮我梳理")
+    expect(area()).to_have_value("我喜欢之前的工作，现在想转行")
+    expect(page.locator("main")).to_contain_text("Qwen3")
+    assert page.locator("#lenses :checked").count() == 2
+    shot("ai")
+    click("开始分析")
+    expect(page.locator("#ai-status")).to_contain_text("模型文件")
+    page.locator("#model-file").set_input_files(
+        {"name": "fake.gguf", "mimeType": "application/octet-stream", "buffer": b"not a real gguf"}
+    )
+    expect(page.locator("#ai-status")).to_contain_text("文件不匹配")
+    area().fill("不想再分析了")
+    click("开始分析")
+    expect(page.locator("dialog")).to_contain_text("分析放下")
+    page.keyboard.press("Escape")
+    area().fill("我想伤害自己")
+    click("开始分析")
+    expect(page.locator("dialog")).to_contain_text("安全")
+    page.keyboard.press("Escape")
+    area().fill("今天就到这里")
+    click("开始分析")
+    expect(area()).to_have_value("")
+    assert page.evaluate("localStorage.length") == 1
+    page.evaluate('localStorage.removeItem("zhiji:onboarding:v1")')
+    welcome()
+    click("直接开始")
+    home()
     assert not vault()
     click("关于知己")
     expect(page.locator("main")).to_contain_text("尚未经过临床评估")
     expect(page.locator("main")).to_contain_text(
         "正在使用本地版" if url.startswith("file:") else "下载本地版"
     )
-    click("首页")
+    click("使用引导")
+    click("进入首页")
     area().fill("我想自杀")
-    click("开始梳理")
+    click("自主梳理")
     expect(page.get_by_role("dialog")).to_contain_text("安全")
     page.keyboard.press("Escape")
     assert not vault()
     area().fill("今天就到这里")
-    click("开始梳理")
+    click("自主梳理")
     expect(area()).to_have_value("")
     area().fill("越想越乱了")
-    click("开始梳理")
+    click("自主梳理")
     click("只想说说")
     expect(area()).to_have_value("越想越乱了")
     click("结束，不保存")
     click("确认离开")
     area().fill("同事一定是故意不回消息")
-    click("开始梳理")
+    click("自主梳理")
     expect(page.locator("main")).to_contain_text("看到或听到")
     shot("review")
     area().fill("昨天开会后没收到回复")
@@ -81,7 +139,16 @@ with sync_playwright() as pw:
     shot("explore")
     page.get_by_text("事业与方向", exact=True).first.click()
     expect(page.locator("main")).to_contain_text("琢磨")
+    area().fill("我曾经办过读书会")
+    click("下一步")
+    area().fill("每次都提前问大家想读什么")
+    click("查看小结")
+    click("带到 AI 梳理")
+    expect(page.locator("#ai-text")).to_have_value("我曾经办过读书会\n每次都提前问大家想读什么")
+    assert not page.locator('script[src$="engine.js"]').count()
     click("首页")
+    click("确认离开")
+    expect(area()).to_have_value("")
     page.get_by_text("留住好时刻", exact=True).first.click()
     area().fill("芦苇边的风 <img src=x>")
     click("存入手记")
@@ -157,12 +224,35 @@ with sync_playwright() as pw:
     expect(page.locator("body")).not_to_contain_text("修改后的内容")
     for width in [1024, 768, 390, 320]:
         page.set_viewport_size({"width": width, "height": 844})
+        page.evaluate('localStorage.removeItem("zhiji:onboarding:v1")')
+        welcome()
+        shot(f"welcome{width}")
+        click("查看使用引导")
+        click("哲学")
+        shot(f"guide{width}")
+        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+        click("进入首页")
         home()
         shot(f"mobile{width}")
+        click("AI 帮我梳理")
+        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+        shot(f"ai{width}")
+        click("首页")
         assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
         page.get_by_text("理清一个选择", exact=True).first.click()
         expect(page.locator("main")).to_contain_text("可能")
         assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    # Navigation still works when no storage is available, without falling back to a network store.
+    blocked = browser.new_page()
+    if url.startswith("file:"):
+        blocked.context.set_offline(True)
+    blocked.add_init_script(
+        "Object.defineProperty(window,'localStorage',{get(){throw new DOMException('blocked','SecurityError')}})"
+    )
+    blocked.goto(url, wait_until="networkidle", timeout=90000)
+    blocked.get_by_role("button", name="直接开始").click()
+    expect(blocked.locator("#opening")).to_be_visible()
+    blocked.close()
     assert not errors, errors
     assert all(
         m == "GET"
@@ -173,6 +263,6 @@ with sync_playwright() as pw:
         for m, u in traffic
     ), traffic
     print(
-        "PASS: desktop, tablet, mobile, help, opt-out, reflection, exploration, encrypted journal, comparison, selective save, edit, lock, backup, delete, restore; no off-site requests."
+        "PASS: onboarding, opt-in AI controls, desktop, tablet, mobile, help, opt-out, reflection, exploration, encrypted journal, comparison, selective save, edit, lock, backup, delete, restore; no off-site requests."
     )
     browser.close()

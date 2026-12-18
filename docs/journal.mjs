@@ -132,7 +132,7 @@ function compare(id) {
     'journal',
   );
 }
-export function askSave(kind, notes, done) {
+export function askSave(kind, notes, done, { ownTake = false } = {}) {
   if (!notes.length) {
     toast('请先写一点想留下的话');
     return;
@@ -149,6 +149,7 @@ export function askSave(kind, notes, done) {
     `<p>只在当前浏览器加密保存。清除站点数据或更换设备后，需要备份才能恢复。</p>
  <label class="field">手记标题<input id="title" autocomplete="off" maxlength="80" value="${esc(flows[kind].name)}"></label>
  <div class="checks">${notes.map(([k, v], i) => `<label><input type="checkbox" value="${i}" checked><span><b>${esc(k)}</b>${esc(v)}</span></label>`).join('')}</div>
+ ${ownTake ? '<label class="field">我的判断（选填，不交给 AI）<textarea id="own-take" maxlength="4000" autocomplete="off" spellcheck="false" rows="2" placeholder="这件事里，我更愿意相信的是…"></textarea></label>' : ''}
  ${password ? '' : passField(first ? '设置手记口令' : '输入已有的手记口令')}${first ? passField('再次输入口令', 'again') + '<p class="muted">请使用独立长口令。忘记后无法找回，建议稍后导出加密备份。</p>' : ''}
  <div class="actions">${action('save', '加密保存', 'primary', 'lock')}${action('close', '取消', 'plain')}</div>`,
   );
@@ -314,8 +315,10 @@ export async function vaultAction(act, id) {
     }
     const title = $('#title').value.trim();
     const notes = [...modal.querySelectorAll('input:checked')].map((t) => pending.notes[+t.value]);
+    const take = $('#own-take')?.value.trim();
+    if (take) notes.push(['我的判断', take]);
     if (!title || !notes.length) return error('请填写标题，并至少选择一项内容。');
-    if (risk(title)) {
+    if (risk(title) || (take && risk(take))) {
       help();
       return;
     }

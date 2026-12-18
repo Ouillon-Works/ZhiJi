@@ -35,6 +35,7 @@ with ZipFile(output, "w", compression=ZIP_DEFLATED) as package:
     package.write(root / "tools" / "offline.txt", "ZhiJi/使用说明.txt")
     for filename in [
         "style.css",
+        "engine.js",
         "art/logo.svg",
         "art/lake.webp",
         "art/book.svg",

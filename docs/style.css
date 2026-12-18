@@ -1399,3 +1399,463 @@ dialog .actions {
     max-height: 280px;
   }
 }
+
+/* First visit: company letter and the interactive walkthrough. */
+.welcome {
+  background: #f8f8ed url('./art/lake.webp') center/100% 100% no-repeat;
+  display: flex;
+  min-height: clamp(520px, 37vw, 680px);
+  padding-block: 48px;
+}
+.signature {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--green);
+  font-size: 15px;
+  letter-spacing: 0.13em;
+}
+.letter h1 {
+  font-size: clamp(36px, 3.5vw, 60px);
+  line-height: 1.4;
+  letter-spacing: 0.018em;
+  margin: 18px 0 20px;
+}
+.letter p {
+  color: #3b5b50;
+  line-height: 1.9;
+  font-size: clamp(16px, 1.2vw, 19px);
+  margin-top: 9px;
+  letter-spacing: 0.02em;
+}
+.letter .actions {
+  margin-top: 28px;
+  gap: 25px;
+}
+.letter .primary {
+  padding: 14px 25px;
+  font-size: 16px;
+  gap: 18px;
+}
+.purpose {
+  display: flex;
+  gap: 5%;
+  align-items: center;
+  max-width: 1010px;
+  padding-block: 52px 62px;
+}
+.purpose img {
+  width: 18%;
+}
+.purpose h2 {
+  margin-bottom: 18px;
+}
+.purpose p,
+.instructions p,
+.source p {
+  line-height: 1.95;
+  color: var(--mute);
+  margin-top: 9px;
+}
+.tutorial {
+  max-width: 824px;
+}
+.example,
+.model {
+  background: #eff4ea;
+  border-radius: 17px;
+  padding: 24px 28px;
+}
+.example h2 {
+  font-size: 21px;
+  line-height: 1.7;
+}
+.example .actions {
+  gap: 8px;
+  margin: 17px 0 14px;
+}
+.example .plain {
+  padding: 5px 16px;
+  border: 1px solid #c7d8c8;
+  border-radius: 24px;
+}
+.example [aria-pressed='true'] {
+  background: var(--green);
+  color: white;
+  border-color: var(--green);
+}
+#sample {
+  min-height: 4em;
+  line-height: 1.9;
+}
+.example small,
+#lenses small {
+  color: var(--mute);
+  font-size: 13px;
+}
+.instructions {
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+  margin: 30px 0;
+}
+.instructions li {
+  position: relative;
+  counter-increment: step;
+  padding-left: 44px;
+  margin: 24px 0;
+}
+.instructions li:before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: -2px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  background: #edf3e9;
+  border-radius: 50%;
+  color: var(--green);
+  font-weight: 600;
+}
+.instructions p {
+  margin-top: 4px;
+  font-size: 15px;
+}
+.under-compose {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 9px 0 0 6px;
+  color: #52685c;
+}
+.under-compose,
+.under-compose .plain {
+  font-size: 13px;
+}
+.under-compose .plain {
+  min-height: 30px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.write-actions,
+.write-actions .actions {
+  white-space: nowrap;
+  flex-wrap: nowrap;
+}
+.write-actions .actions {
+  gap: 18px;
+}
+.write-actions .plain {
+  font-size: 14px;
+}
+
+/* Local inference and the source notes. */
+.ai-write textarea {
+  min-height: 124px;
+  background: #fffefa;
+}
+#lenses {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 24px;
+  border: 0;
+  padding: 6px 0 0;
+  margin: 22px 0;
+  min-width: 0;
+}
+#lenses legend {
+  padding: 0;
+  font-weight: 600;
+}
+#lenses small {
+  margin-left: 10px;
+  font-weight: 400;
+}
+#lenses label {
+  display: flex;
+  cursor: pointer;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 0;
+}
+#lenses input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--green);
+  cursor: pointer;
+}
+#lenses input:focus-visible,
+.file:focus-within {
+  outline: 2px solid var(--green);
+  outline-offset: 3px;
+}
+.model {
+  padding: 21px 24px;
+}
+.model .label,
+.result .label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--green);
+}
+.model p {
+  font-size: 15px;
+  color: #455e52;
+  line-height: 1.9;
+  margin-top: 8px;
+}
+.model .actions {
+  margin-top: 14px;
+  gap: 8px 20px;
+}
+.model .plain {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.model .secondary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  font-size: 14px;
+  padding: 9px 18px;
+}
+#model-name {
+  font-size: 13px;
+}
+.ai-write .muted {
+  margin: 16px 0;
+}
+#ai-status:not(:empty) {
+  margin: 12px 0;
+}
+#ai-status:not(.error) {
+  color: var(--green);
+}
+#ai-actions,
+.result .controls {
+  gap: 12px 22px;
+}
+button:disabled,
+#lenses:disabled label {
+  cursor: wait;
+  opacity: 0.6;
+}
+.result {
+  margin-bottom: 24px;
+}
+.result .angles .muted {
+  margin: 12px 0;
+}
+.source {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+}
+.source:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+.source p {
+  font-size: 15px;
+  margin: 5px 0;
+}
+.source a {
+  font-size: 14px;
+  line-height: 1.7;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  color: var(--green);
+}
+.source svg {
+  width: 15px;
+  height: 15px;
+}
+@media (max-width: 980px) {
+  .welcome {
+    min-height: 490px;
+    background-image:
+      linear-gradient(90deg, #fbf9eeed, #fbf9eea1 40%, transparent 69%), url('./art/lake.webp');
+    background-size: cover;
+    background-position: 65% center;
+  }
+  .letter p {
+    font-size: 15px;
+  }
+  .letter h1 {
+    font-size: 4.1vw;
+  }
+  .write-actions .actions {
+    gap: 10px;
+  }
+}
+@media (max-width: 760px) {
+  .welcome {
+    display: block;
+    min-height: 0;
+    padding: 23px 0 30px;
+    --scene: clamp(305px, 60vw, 370px);
+    background: #f7f6eb;
+    position: relative;
+    isolation: isolate;
+  }
+  .welcome:before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    height: var(--scene);
+    background:
+      linear-gradient(to bottom, #fff9eef2 0%, #fffbef99 31%, transparent 50%, transparent 72%, #f7f6eb 100%),
+      url('./art/lake.webp') 84% top/auto 100% no-repeat;
+  }
+  .signature {
+    font-size: 13px;
+    letter-spacing: 0.08em;
+  }
+  .letter h1 {
+    font-size: clamp(24px, 7vw, 36px);
+    margin: 12px 0 0;
+  }
+  .letter p {
+    font-size: 15px;
+    letter-spacing: 0;
+  }
+  .letter p:first-of-type {
+    margin-top: calc(var(--scene) - 72px - clamp(67px, 19.6vw, 101px));
+  }
+  .letter .actions {
+    margin-top: 20px;
+    gap: 20px;
+  }
+  .letter .primary {
+    font-size: 15px;
+    padding: 12px 17px;
+    gap: 12px;
+  }
+  .wide-only,
+  .purpose img {
+    display: none;
+  }
+  .purpose {
+    padding-block: 30px;
+  }
+  .purpose h2 {
+    font-size: 21px;
+    margin-bottom: 12px;
+  }
+  .purpose p {
+    font-size: 15px;
+  }
+  .example,
+  .model {
+    padding: 17px;
+  }
+  .example h2 {
+    font-size: 18px;
+  }
+  .example .actions {
+    gap: 6px;
+  }
+  .example .plain {
+    padding: 5px 10px;
+    font-size: 14px;
+  }
+  .instructions li {
+    padding-left: 36px;
+  }
+  .instructions li:before {
+    width: 26px;
+    height: 26px;
+    top: 0;
+  }
+  .under-compose {
+    margin-top: 6px;
+  }
+  .write-actions .plain {
+    font-size: 13px;
+  }
+  .write-actions .primary {
+    gap: 6px;
+  }
+  #lenses {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 12px;
+  }
+  .model .actions {
+    gap: 8px 15px;
+  }
+  .model .plain {
+    font-size: 14px;
+  }
+  #ai-actions,
+  .result .controls {
+    gap: 10px;
+  }
+  #ai-page .heading,
+  .tutorial .heading {
+    gap: 6px;
+  }
+  .ai-write h2 {
+    font-size: 21px;
+  }
+}
+@media (max-width: 390px) {
+  .example .actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .write-actions .primary svg {
+    display: none;
+  }
+  .write-actions .actions {
+    gap: 8px;
+  }
+  .write-actions .primary {
+    padding-inline: 12px;
+  }
+  .tutorial .heading,
+  .tutorial .heading .plain,
+  #ai-page .heading,
+  #ai-page .heading .plain {
+    font-size: 13px;
+    gap: 4px;
+  }
+  .example,
+  .model {
+    padding: 14px;
+  }
+  #ai-actions .primary {
+    padding-inline: 12px;
+  }
+}
+
+.ai-limit {
+  margin-top: 6px;
+}
+.to-ai {
+  margin-top: 22px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: #f2f6ef;
+  padding: 16px 20px;
+  border-radius: 14px;
+}
+.to-ai .plain {
+  flex-shrink: 0;
+}
+@media (max-width: 600px) {
+  .to-ai {
+    display: block;
+    padding: 14px;
+  }
+  .to-ai .plain {
+    margin-top: 4px;
+  }
+}

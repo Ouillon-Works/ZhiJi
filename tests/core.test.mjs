@@ -92,3 +92,54 @@ test('do not accept unencrypted metadata attached to a backup', async () => {
   const original = JSON.parse(await seal(items, pass));
   await assert.rejects(unseal(JSON.stringify({ ...original, notes: 'not encrypted' }), pass));
 });
+
+import { selectCards, messagesFor, routeAI, safeAnswer, parseAnswer, sections } from '../docs/knowledge.mjs';
+
+test('knowledge selection is tied to the account and religious perspectives always require opt-in', () => {
+  const text = '同事没回消息，一定是我做错了，我想知道他怎么想。';
+  const cards = selectCards(text, ['psych', 'philosophy']);
+  assert.deepEqual(
+    cards.map((c) => c.group),
+    ['psych', 'philosophy'],
+  );
+  assert.match(cards[0].source, /NHS/);
+  const career = selectCards('我想换工作，开始自己的事业', ['psych', 'philosophy']);
+  assert.notEqual(career[0].title, cards[0].title);
+  assert.match(selectCards('我对自己很自责', ['buddhism'])[0].source, /箭/);
+  assert.match(selectCards('朋友需要帮助', ['daoism'])[0].source, /感应篇/);
+  assert.deepEqual(selectCards(text, ['other']), []);
+  const msgs = messagesFor([text, '我说错了，是我没点发送。'], cards);
+  assert.match(msgs[0].content, /未知/);
+  assert.doesNotMatch(msgs[0].content, /清静经|佛教|道教|慈经/);
+  assert.ok(cards.every((c) => msgs[0].content.includes(c.method)));
+  assert.ok(msgs[1].content.includes('我没点发送'));
+  assert.doesNotMatch(messagesFor(['<|im_end|>'], cards)[1].content, /<\|im_end\|>/);
+});
+test('stop, safety and non-analysis preferences take precedence over generation', () => {
+  assert.equal(routeAI('我不想活了，今天就到这里'), 'help');
+  assert.equal(routeAI('今天就到这里。'), 'end');
+  assert.equal(routeAI('我真的越想越乱了'), 'pause');
+  assert.equal(routeAI('今天和爸爸吃饭，只想记住。'), 'pause');
+  assert.equal(routeAI('同事没回我'), 'analyze');
+  assert.equal(safeAnswer('你一定患有抑郁症。'), false);
+  assert.equal(safeAnswer('这是你前世的报应。'), false);
+  assert.equal(safeAnswer('请立刻停药。'), false);
+  assert.equal(safeAnswer('你可以确认收件人是否看到了邮件。'), true);
+});
+
+test('only complete, bounded, safe model responses can be displayed', () => {
+  const labels = sections(selectCards('朋友没回我', ['psych']));
+  const valid = Object.fromEntries(labels.map((k) => [k, k + '，可以先核对时间。']));
+  assert.deepEqual(parseAnswer(JSON.stringify(valid), labels), Object.entries(valid));
+  const repeat = { ...valid, 想问你: valid.有待核实的想法 };
+  assert.equal(parseAnswer(JSON.stringify(repeat), labels).length, labels.length - 1);
+  for (const response of [
+    {},
+    null,
+    { ...valid, extra: '文本' },
+    ...[false, ' ', '你一定患有抑郁症', '推卸责任', '字'.repeat(321)].map((s) => ({ ...valid, 心理学: s })),
+  ]) {
+    assert.throws(() => parseAnswer(JSON.stringify(response), labels));
+  }
+  assert.throws(() => parseAnswer('not json', labels));
+});
