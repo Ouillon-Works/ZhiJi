@@ -2,10 +2,10 @@
 <html lang="zh-CN" translate="no">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover,interactive-widget=resizes-content" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src blob:; style-src 'self'; img-src 'self'; font-src 'self'; connect-src blob:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'"
+      content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src blob:; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' blob: https:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'"
     />
     <meta name="referrer" content="no-referrer" />
     <meta name="theme-color" content="#fbfaf5" />
@@ -16,6 +16,7 @@
     <title>知己 · 好好生活</title>
     <link rel="icon" href="./art/logo.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="./style.css" />
+    <link rel="stylesheet" href="./settings.css" />
     <script type="module" src="./app.mjs"></script>
   </head>
   <body>
@@ -29,9 +30,7 @@
           ><button data-go="journal">我的手记</button><button data-go="about">关于知己</button>
         </nav>
         <div class="tools">
-          <button data-do="help" aria-label="寻求帮助" title="寻求帮助">
-            <span data-icon="help"></span><span class="opt">寻求帮助</span></button
-          ><button data-go="privacy" aria-label="隐私设置"><span data-icon="shield"></span>隐私设置</button>
+          <button data-do="settings" aria-haspopup="dialog" aria-controls="panel">设置</button>
         </div>
       </div>
     </header>
@@ -42,11 +41,10 @@
     </main>
     <footer>
       <div class="frame foot">
-        <span>知己 · 好好生活是一种能力</span
-        ><span>成人自助预览版，不能代替专业咨询或医疗服务。<button data-do="help">紧急求助</button></span>
+        <button data-do="help">紧急求助</button>
       </div>
     </footer>
-    <dialog aria-labelledby="modal-title"></dialog>
+    <dialog id="panel" aria-labelledby="modal-title"></dialog>
     <div class="toast" role="status"></div>
   </body>
 </html>

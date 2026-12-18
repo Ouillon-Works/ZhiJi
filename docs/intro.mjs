@@ -35,15 +35,11 @@ export function hasDraft() {
 }
 export function welcome() {
   paint(`<section class="welcome"><div class="frame"><div class="letter">
- <div class="signature">${icon('sprout')} 知己 · 我们的理念</div>
- <h1>好好生活，<br>是一种值得学习的能力。</h1>
- <p>假如 AI 帮你把一天的工作提前两小时做完了，<br class="wide-only">你想怎么过这两个小时？</p>
- <p>也许你想陪家人散散步，做那个惦记了很久的小项目，<br class="wide-only">也许你只想好好睡一觉。</p>
- <div class="actions">${action('tour', `查看使用引导 ${icon('arrow')}`, 'primary')}${action('enter', '直接开始', 'plain')}</div>
- </div></div></section>
- <section class="frame purpose"><img src="./art/boat.svg" alt=""><div><h2>我们为什么做知己</h2>
- <p class="mission">${esc(mission)}</p>
- <p>我们盼着有一天，遇到相似的事，你自己就能拿定主意。那时，少打开几次知己，也很好。</p></div></section>`);
+ <div class="signature">${icon('sprout')} 知己</div>
+ <h1>今天，有什么事<br>想理一理？</h1>
+ <p>写下一段经历，分清事实和猜测。</p>
+ <div class="actions">${action('enter', '直接开始', 'primary')}</div>
+ </div></div></section>`);
 }
 const examples = {
   psych: '昨天发出了消息，今天还没收到回复，这是能确认的事。“我做错了”是个猜测。还有什么证据支持它？',
@@ -72,7 +68,7 @@ export function walkthrough() {
    )}</div><p aria-live="polite" id="sample"></p><small>示例为预写内容，不会存入你的手记。</small></div>
  <ol class="instructions">
  <li><b>写一小段经历</b><p>在首页写下你想弄明白的事。也可以点「自我探索」，回看人生转折、关系或事业，写完从小结页带到 AI 梳理。</p></li>
- <li><b>决定要不要用 AI</b><p>点「分析这段经历」先看初步拆解。它按规则匹配预写的思路，不用下载模型。想听 AI 的分析，再选视角和本机模型，点「开始 AI 深入分析」。可以补充事实，也可以随时停止。</p></li>
+ <li><b>决定要不要用 AI</b><p>点「按规则拆解」先看初步拆解。它按规则匹配预写的思路，不用下载模型。从设置中选择本机模型或自定义接口。使用外部接口时，每次发送前都要核对内容。可以补充事实，也可以随时停止。</p></li>
  <li><b>留下有用的，或就到这里</b><p>文字默认不保存。想保留自己的话，再选「存入手记」并确认加密。以后可以从单篇手记点「选片段再分析」。请记好口令，忘记后无法找回。</p></li></ol>
  <div class="actions">${action('enter', `${draft !== null ? '返回首页' : '进入首页'} ${icon('arrow')}`, 'primary')}</div></section></article>`);
   sample('psych');

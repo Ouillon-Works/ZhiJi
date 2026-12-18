@@ -41,7 +41,14 @@ export function close() {
 export function error(text) {
   (modal.open ? modal : main).querySelector('.error').textContent = text;
 }
+const offsets = new Map();
+let lastPage;
 export function paint(html, active = '') {
+  const before = main.firstElementChild;
+  const top = window.scrollY;
+  const key = () => main.firstElementChild?.id || main.firstElementChild?.className || '';
+  const previous = lastPage;
+  if (previous) offsets.set(previous, top);
   $('.toast').textContent = '';
   main.innerHTML = html;
   for (const item of document.querySelectorAll('header [data-go]')) {
@@ -49,7 +56,16 @@ export function paint(html, active = '') {
     else item.removeAttribute('aria-current');
   }
   main.focus({ preventScroll: true });
-  window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  lastPage = active + '/' + key();
+  const same = lastPage === previous;
+  const returnHome = previous?.endsWith('/ai-page') && main.querySelector('#opening');
+  const position = same ? top : returnHome ? (offsets.get(lastPage) || 0) : 0;
+  window.scrollTo({ top: position, left: 0, behavior: 'instant' });
+  if (before && previous && !same && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    main.getAnimations().forEach(a => a.cancel());
+    main.animate([{opacity:.35,transform:'translateY(7px)'},{opacity:1,transform:'none'}],
+      {duration:210,easing:'cubic-bezier(.2,.72,.22,1)'});
+  }
 }
 let toastTimer;
 export function toast(text) {

@@ -2,6 +2,7 @@
 
 from playwright.sync_api import sync_playwright, expect
 from pathlib import Path
+import os
 import sys
 from urllib.parse import urljoin, unquote
 
@@ -11,7 +12,7 @@ out = Path("screens")
 out.mkdir(exist_ok=True)
 url = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:4927/"
 with sync_playwright() as pw:
-    browser = pw.chromium.launch()
+    browser = pw.chromium.launch(channel=os.getenv("BROWSER_CHANNEL"))
     page = browser.new_page(viewport={"width": 1440, "height": 960})
     if url.startswith("file:"):
         page.context.set_offline(True)
@@ -28,6 +29,14 @@ with sync_playwright() as pw:
     def click(s):
         btn(s).click(timeout=4000)
 
+    def setting(label):
+        click("设置")
+        items = ["使用引导","AI 设置","隐私设置","帮助","账号"]
+        if page.viewport_size["width"] <= 760:
+            items.append("关于知己")
+        expect(page.locator("dialog .setting-item:visible")).to_have_text(items)
+        page.locator("dialog").get_by_role("button",name=label,exact=True).click()
+
     def area():
         return page.locator("main textarea").first
 
@@ -41,19 +50,71 @@ with sync_playwright() as pw:
     def vault():
         return page.evaluate('localStorage.getItem("zhiji:sealed:v1")')
 
+    def check_footer():
+        footer = page.locator(".foot button")
+        footer.evaluate("el => el.scrollIntoView({block:'end', behavior:'instant'})")
+        assert footer.evaluate("""el => {
+          const r = el.getBoundingClientRect(), f = el.parentNode.getBoundingClientRect();
+          const s = getComputedStyle(el);
+          const limit = innerWidth <= 760 ? document.querySelector("nav").getBoundingClientRect().top : innerHeight;
+          return Math.abs((r.left+r.right)-(f.left+f.right)) < 2 && r.height >= 44 &&
+            r.bottom <= limit + 1 && s.backgroundColor === 'rgba(0, 0, 0, 0)' && s.borderTopWidth === '0px';
+        }""")
+        page.evaluate("window.scrollTo({top:0,behavior:'instant'})")
+
+    def check_prompt():
+        prompt = page.locator(".inspiration [data-do=prompt]")
+        expect(prompt).to_have_text("写一写")
+        expect(prompt.locator("svg")).to_have_count(0)
+        for hover in (False, True):
+            if hover:
+                prompt.hover()
+            assert prompt.evaluate("""el => {
+              const s = getComputedStyle(el), r = el.getBoundingClientRect();
+              return s.backgroundColor === 'rgba(0, 0, 0, 0)' && s.borderTopWidth === '0px' &&
+                s.boxShadow === 'none' && r.width >= 44 && r.height >= 44;
+            }""")
+        page.locator("[data-do=refresh]").focus()
+        page.keyboard.press("Tab")
+        expect(prompt).to_be_focused()
+        assert prompt.evaluate("el => getComputedStyle(el).outlineStyle !== 'none'")
+        check_footer()
+
     def welcome():
         page.goto(url, wait_until="networkidle")
-        expect(page.locator("h1")).to_contain_text("值得学习的能力")
-        expect(page.get_by_text(MISSION, exact=True)).to_be_visible()
+        expect(page.locator(".welcome h1")).to_have_text("今天，有什么事想理一理？")
+        expect(page.locator(".welcome p")).to_have_text("写下一段经历，分清事实和猜测。")
+        expect(page.locator(".welcome .primary")).to_have_text("直接开始")
+        expect(page.locator("header .tools button")).to_have_text(["设置"])
+        items = ["首页","自我探索","我的手记"]
+        if page.viewport_size["width"] > 760:
+            items.append("关于知己")
+        else:
+            widths = page.locator("nav button:visible").evaluate_all("els => els.map(el => el.getBoundingClientRect().width)")
+            assert len(widths) == 3 and max(widths) - min(widths) < 1
+        expect(page.locator("nav button:visible")).to_have_text(items)
+        expect(page.locator(".welcome button")).to_have_count(1)
+        assert page.locator("nav").evaluate("""nav => {
+          const r = nav.getBoundingClientRect();
+          return innerWidth <= 760
+            ? getComputedStyle(nav).position === 'fixed' && Math.abs(r.bottom-innerHeight) < 2
+            : r.bottom <= document.querySelector("header").getBoundingClientRect().bottom;
+        }""")
+        expect(page.locator("footer")).to_have_text("紧急求助")
+        expect(page.locator("footer button")).to_be_visible()
+        check_footer()
         assert not page.locator("main textarea").count()
         assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
 
     welcome()
     shot("welcome")
-    click("寻求帮助")
+    click("紧急求助")
     expect(page.get_by_role("dialog")).to_contain_text("需要及时帮助")
     page.keyboard.press("Escape")
-    click("查看使用引导")
+    setting("帮助")
+    expect(page.get_by_role("dialog")).to_contain_text("需要及时帮助")
+    page.keyboard.press("Escape")
+    setting("使用引导")
     expect(page.locator("main")).to_contain_text("虚构示例")
     click("佛教")
     expect(page.locator("#sample")).to_contain_text("自责")
@@ -63,17 +124,59 @@ with sync_playwright() as pw:
     click("进入首页")
     assert page.evaluate('localStorage.getItem("zhiji:onboarding:v1")') == "1"
     home()
+    check_prompt()
     shot("desktop")
+    expect(page.locator(".writing")).not_to_contain_text("默认不保存")
+    expect(page.locator(".under-compose")).to_have_count(0)
+    click("设置")
+    page.keyboard.press("Escape")
+    expect(page.locator("header [data-do=settings]")).to_be_focused()
+    setting("AI 设置")
+    expect(page.locator("#provider")).to_have_value("local")
+    expect(page.locator("#setup-hint")).to_be_hidden()
+    area().fill("我想改善通勤路线。")
+    before_config = len(traffic)
+    page.locator("#ai-setup summary").click()
+    click("开始 AI 深入分析")
+    expect(page.locator("#setup-hint")).to_contain_text("尚未配置 AI")
+    expect(page.locator("#model-file")).to_be_focused()
+    page.locator("#provider").select_option("deepseek")
+    click("核对并发送")
+    expect(page.locator("#remote-key")).to_be_focused()
+    expect(page.locator("#setup-hint")).to_contain_text("API 密钥")
+    page.locator("#provider").select_option("remote")
+    page.locator("#ai-setup summary").click()
+    click("核对并发送")
+    expect(page.locator("#endpoint")).to_be_focused()
+    expect(area()).to_have_value("我想改善通勤路线。")
+    expect(page.locator("dialog")).not_to_be_visible()
+    assert len(traffic) == before_config
+    page.locator("#provider").select_option("remote")
+    expect(page.locator("#remote-fields")).to_be_visible()
+    page.locator("#endpoint").fill("https://example.invalid/v1")
+    page.locator("#remote-model").fill("demo")
+    page.locator("#remote-key").fill("fixture-only")
+    area().fill("我想换一个通勤路线。")
+    click("核对并发送")
+    expect(page.locator("dialog")).to_contain_text("我想换一个通勤路线。")
+    expect(page.locator("dialog")).not_to_contain_text("fixture-only")
+    click("取消")
+    expect(area()).to_have_value("我想换一个通勤路线。")
+    page.locator("#provider").select_option("local")
+    expect(page.locator("#remote-key")).to_have_value("")
+    assert page.evaluate("!JSON.stringify([localStorage,sessionStorage]).includes('fixture-only')")
+    area().fill("")
+    click("首页")
     area().fill("草稿里的个人文字")
-    click("使用引导")
+    setting("使用引导")
     click("返回首页")
     expect(area()).to_have_value("草稿里的个人文字")
     area().fill("我正在被打")
-    click("分析这段经历")
+    click("按规则拆解")
     expect(page.locator("dialog")).to_contain_text("安全")
     page.keyboard.press("Escape")
     area().fill("我喜欢之前的工作，现在想转行")
-    click("分析这段经历")
+    click("按规则拆解")
     expect(area()).to_have_value("我喜欢之前的工作，现在想转行")
     expect(page.locator("main")).to_contain_text("Qwen3")
     assert page.locator("#lenses :checked").count() == 2
@@ -96,6 +199,12 @@ with sync_playwright() as pw:
     page.locator(".fork summary").nth(1).click()
     expect(page.locator(".fork details[open]").nth(1)).to_contain_text("重新定个时间")
     click("用本机 AI 深入分析")
+    expect(page.locator("#setup-hint")).to_contain_text("尚未配置 AI")
+    expect(page.locator("#model-file")).to_be_focused()
+    page.locator("#ai-setup summary").click()
+    expect(page.locator("#provider")).not_to_be_visible()
+    click("开始 AI 深入分析")
+    expect(page.locator("#provider")).to_be_visible()
     assert page.locator("#lenses input").count() == 7
     assert not vault() and not page.locator('script[src$="engine.js"]').count()
     page.locator("#model-file").set_input_files(
@@ -129,7 +238,7 @@ with sync_playwright() as pw:
     expect(page.locator("main")).to_contain_text(
         "正在使用本地版" if url.startswith("file:") else "下载本地版"
     )
-    click("使用引导")
+    setting("使用引导")
     click("进入首页")
     area().fill("我想自杀")
     click("自主梳理")
@@ -211,7 +320,7 @@ with sync_playwright() as pw:
     click("删除")
     click("确认删除")
     expect(page.locator("main")).not_to_contain_text("修改后的内容")
-    click("隐私设置")
+    setting("隐私设置")
     click("清空本机手记")
     page.locator("#wipe-pass").fill(phrase)
     click("确认清空")
@@ -241,7 +350,7 @@ with sync_playwright() as pw:
     page.locator('dialog [type="checkbox"]').first.check()
     click("带到首页核对")
     expect(page.locator("#opening")).to_have_value("第二次开会，我先问了进度")
-    click("分析这段经历")
+    click("按规则拆解")
     expect(page.locator(".reading")).to_be_visible()
     click("我的手记")
     click("确认离开")
@@ -266,19 +375,23 @@ with sync_playwright() as pw:
     page.get_by_text("修改后的内容", exact=False).first.click()
     page.reload(wait_until="networkidle")
     expect(page.locator("body")).not_to_contain_text("修改后的内容")
-    for width in [1024, 768, 390, 320]:
+    for width in [1024, 768, 761, 760, 390, 320]:
         page.set_viewport_size({"width": width, "height": 844})
         page.evaluate('localStorage.removeItem("zhiji:onboarding:v1")')
         welcome()
         shot(f"welcome{width}")
-        click("查看使用引导")
+        if width <= 760:
+            setting("关于知己")
+            expect(page.get_by_text(MISSION, exact=True)).to_be_visible()
+        setting("使用引导")
         click("哲学")
         shot(f"guide{width}")
         assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
         click("进入首页")
         home()
+        check_prompt()
         shot(f"mobile{width}")
-        click("分析这段经历")
+        click("按规则拆解")
         assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
         shot(f"ai{width}")
         area().fill("朋友一直没回消息，我觉得是我说错话了。")

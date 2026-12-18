@@ -65,33 +65,32 @@ function home() {
   paint(
     `<section class="hero"><div class="frame hero-in"><div class="writing"><h1>今天，想从哪里说起？</h1><p>慢慢来，不必一次把所有事都想清楚。</p>
  <div class="compose"><textarea id="opening" autocomplete="off" rows="3" maxlength="4000" spellcheck="false" aria-label="此刻想说的话" placeholder="写下此刻的感受，或刚刚发生的事…"></textarea>
- <div class="between write-actions"><button class="privacyline" data-do="info">${icon('lock')}默认不保存</button><div class="actions">${action('start', '自主梳理', 'plain')}${action('ai-start', `分析这段经历 ${icon('arrow')}`, 'primary')}</div></div></div>
- <div class="under-compose"><span>先看初步拆解，再选本机 AI 深入分析</span>${action('tour', '使用引导', 'plain', 'book')}</div>
+ <div class="between write-actions"><div class="actions">${action('start', '自主梳理', 'plain')}${action('ai-start', `按规则拆解 ${icon('arrow')}`, 'primary')}</div></div></div>
  </div></div></section>
  <section class="frame ways"><div class="section-title"><h2>换个方式开始</h2><button data-do="flow:listen" class="plain">只想说说，不做分析 ${icon('arrow')}</button></div><div class="cards">${cards}</div>
- <section class="inspiration"><div class="label">${icon('sun')}今日一问</div><p id="prompt">${prompts[promptIndex]}</p><div class="actions">${action('refresh', '换一题', 'plain', 'refresh')}${action('prompt', '写一写', 'secondary', 'edit')}</div></section></section>`,
+ <section class="inspiration"><div class="label">${icon('sun')}今日一问</div><p id="prompt">${prompts[promptIndex]}</p><div class="actions">${action('refresh', '换一题', 'plain', 'refresh')}${action('prompt', '写一写', 'plain')}</div></section></section>`,
     'home',
   );
 }
 function explore() {
   paint(
-    `<div class="frame interior"><div class="intro"><h1>自我探索</h1><p>从你感兴趣的地方开始。每次只聊一件事，每个问题都可以跳过。</p></div><div class="topic-grid">${categories.map(([key, p]) => `<button class="topic" data-do="flow:${key}">${image(p)}<div><h2>${flows[key].name}</h2><p>${flows[key].intro}</p></div>${icon('arrow')}</button>`).join('')}</div><div class="inspiration"><p>不想从过去聊起？也可以从今天开始。</p>${action('flow:review', '复盘一件事', 'secondary', 'edit')}</div></div>`,
+    `<div class="frame interior"><div class="intro"><h1>自我探索</h1><p>选个话题，随时可以跳过。</p></div><div class="topic-grid">${categories.map(([key, p]) => `<button class="topic" data-do="flow:${key}">${image(p)}<div><h2>${flows[key].name}</h2><p>${flows[key].intro}</p></div>${icon('arrow')}</button>`).join('')}</div><div class="inspiration"><p>不想从过去聊起？也可以从今天开始。</p>${action('flow:review', '复盘一件事', 'secondary', 'edit')}</div></div>`,
     'explore',
   );
 }
 function about() {
   paint(
-    `<article class="wrap narrow story"><div class="between heading">${action('principles', '我们的理念', 'plain', 'sprout')}${action('tour', '使用引导', 'plain', 'book')}</div><h1>好好生活，是一种值得学习的能力。</h1><div class="landscape"></div><p>假如有一天，AI 帮你把一天的工作提前两小时做完了，你想怎么过这两个小时？</p><p>也许你想接孩子放学，和他慢慢走回家。也许你终于有空做那个惦记了好几年的小项目。也许你只想睡一觉。</p><p>还有一种可能：工作做得更快了，你却一点也没能早下班。</p><p>知己关心这几种答案。我们愿意听你说遇到了什么，也想知道，什么样的日子你愿意再过一次。</p><p class="mission">${esc(mission)}</p><h2>你不欠知己一份作业</h2><p>这里没有连续打卡和幸福分数。你可以跳过任何问题，随时离开。等你不再需要打开这里，也很好。</p><h2>知己怎样陪你想一件事？</h2><p>我们把工作分给五个环节：研究资料、倾听经历、综合分析、回到生活、保护隐私和安全。现阶段由一个本机模型结合你选的资料回答，没有五位老师在背后读你的文字。</p><p>「分析这段经历」先按原话匹配预写的思路，点开不同答案，可以比较下一步。选择本机 Qwen3 模型后，AI 会结合你的原话和所选视角的读书笔记生成回答。科学研究不能直接解释一个人。魏晋玄学、佛教和道教作为可选的理解方式，不做预测。模型可能误解你，也可能说错。任何时候，你都可以更正或离开。</p>
+    `<article class="wrap narrow story"><h1>好好生活，是一种值得学习的能力。</h1><div class="landscape"></div><p>假如有一天，AI 帮你把一天的工作提前两小时做完了，你想怎么过这两个小时？</p><p>也许你想接孩子放学，和他慢慢走回家。也许你终于有空做那个惦记了好几年的小项目。也许你只想睡一觉。</p><p>还有一种可能：工作做得更快了，你却一点也没能早下班。</p><p>知己关心这几种答案。我们愿意听你说遇到了什么，也想知道，什么样的日子你愿意再过一次。</p><p class="mission">${esc(mission)}</p><h2>你不欠知己一份作业</h2><p>这里没有连续打卡和幸福分数。你可以跳过任何问题，随时离开。等你不再需要打开这里，也很好。</p><h2>知己怎样陪你想一件事？</h2><p>我们把工作分给五个环节：研究资料、倾听经历、综合分析、回到生活、保护隐私和安全。默认使用本机模型，也可以选择自定义接口，没有五位老师在背后读你的文字。</p><p>「按规则拆解」先按原话匹配预写的思路，点开不同答案，可以比较下一步。选择模型后，AI 会结合你的原话和所选视角的读书笔记生成回答。科学研究不能直接解释一个人。魏晋玄学、佛教和道教作为可选的理解方式，不做预测。模型可能误解你，也可能说错。任何时候，你都可以更正或离开。</p>
  <details class="angles"><summary>查看知识库与原始出处</summary><p class="muted">这里是我们对原文的理解，不是临床结论，也不代表整个学派。模型只拿到选中视角的资料卡，不用你的记录训练。我们每月检索公开研究书目，待人工核对后才会更新资料卡。点击出处会打开外部网站。</p>${sourceList()}</details>
- <h2>使用前，请知道这些</h2><p>「自主梳理」和「自我探索」使用预写问题。你可以把小结带到 AI 页面，核对后再决定是否分析。知己是供成年人使用的自助预览版，尚未经过临床评估。没有真人咨询师，不提供诊断、治疗或专业咨询。</p><p>遇到紧急危险请立即联系当地紧急服务。这里无人值守，也不能代你呼救。</p><div class="actions">${action('help', '寻求帮助')}<button class="secondary" data-go="privacy">隐私设置</button>${offline ? '<span class="meta">正在使用本地版</span>' : `<a class="plain" rel="noreferrer" target="_blank" href="https://github.com/Ouillon-Works/ZhiJi/releases/latest">下载本地版 ${icon('arrow')}</a>`}</div><p class="meta">知己 · Ouillon Works · 0.3.1</p></article>`,
+ <h2>使用前，请知道这些</h2><p>「自主梳理」和「自我探索」使用预写问题。你可以把小结带到 AI 页面，核对后再决定是否分析。知己是供成年人使用的自助预览版，尚未经过临床评估。没有真人咨询师，不提供诊断、治疗或专业咨询。</p><p>遇到紧急危险请立即联系当地紧急服务。这里无人值守，也不能代你呼救。</p><div class="actions">${offline ? '<span class="meta">正在使用本地版</span>' : `<a class="plain" rel="noreferrer" target="_blank" href="https://github.com/Ouillon-Works/ZhiJi/releases/latest">下载本地版 ${icon('arrow')}</a>`}</div><p class="meta">知己 · Ouillon Works · 0.3.1</p></article>`,
     'about',
   );
 }
 function privacy() {
   paint(
-    `<section class="wrap narrow story"><h1>隐私设置</h1><p>是否留下文字，由你决定。</p>${accountPanel()}<p>本机账号与 GitHub、Gitee 登录无关。共用设备请先选各自的账号，分别设置不同口令。交给别人前请退出并关闭其他标签页。</p>${action('sign-out', '退出本机账号', 'secondary')}<div class="paper"><div class="label">${icon('lock')}本机手记 · ${isOpen() ? '已解锁' : hasVault() ? '已锁定' : '尚未创建'}</div><p>只有你选择并确认保存的文字才写入浏览器。请使用独立的长口令加密，忘记后无法找回。解锁后闲置 5 分钟自动锁定，离开手记页或切到后台也会锁定。</p><div class="actions"><button class="secondary" data-go="journal">我的手记</button>${hasVault() ? action('wipe', '清空本机手记', 'plain danger') : ''}</div></div>
- <h2>临时内容</h2><p>网页不上传正文，不含广告、追踪或远程模型。${offline ? '当前为本地文件版，AI 模型需单独下载。' : '访问网页版时会向托管方 GitHub Pages 请求网页资源，托管方可能记录 IP 等访问数据。'}刷新或离开页面会丢弃未保存的输入；练习时请注意周围环境。</p>
- <h2>AI 和使用引导</h2><p>初步拆解在本机按规则匹配。你点击「开始 AI 深入分析」后，本页才加载推理程序。所选模型在设备上运行，只接收你在这次 AI 梳理中写下的文字和相应的资料卡。只有你从手记中勾选并带到分析页的片段才会参与分析。不用个人文字训练。退出会释放本次分析内容，不删除你下载的模型文件。主动访问魔搭下载模型或打开原文时，外部网站会接收相应的访问请求。</p><p>浏览器另记一个“已进入首页”的标记，方便下次跳过引导。它不含输入内容，清空手记不会删掉这个标记。</p>
+    `<section class="wrap narrow story"><h1>隐私设置</h1><p>是否留下文字，由你决定。</p>${accountPanel()}<p>账号只区分当前设备上的手记库，不会跨设备同步。共用设备请退出账号并关闭其他标签页。</p><div class="paper"><div class="label">${icon('lock')}本机手记 · ${isOpen() ? '已解锁' : hasVault() ? '已锁定' : '尚未创建'}</div><p>只有你选择并确认保存的文字才写入浏览器。请使用独立的长口令加密，忘记后无法找回。解锁后闲置 5 分钟自动锁定，离开手记页或切到后台也会锁定。</p><div class="actions"><button class="secondary" data-go="journal">我的手记</button>${hasVault() ? action('wipe', '清空本机手记', 'plain danger') : ''}</div></div>
+ <h2>临时内容</h2><p>规则和本机模型不上传正文。选择自定义接口后，只有逐次确认的文字才会发给该服务。${offline ? '当前为本地文件版，AI 模型需单独下载。' : '访问网页版时会向托管方 GitHub Pages 请求网页资源，托管方可能记录 IP 等访问数据。'}刷新或离开页面会丢弃未保存的输入；练习时请注意周围环境。</p>
+ <h2>AI 和使用引导</h2><p>自定义接口直接接收密钥、模型名、分析模板和你核对的当前文字，可能留存请求或计费。测试连接只发送密钥、模型名与固定问候。知己不将密钥写入本机存储，退出本次梳理后清除。初步拆解在本机按规则匹配。使用本机模型时，你点击「开始 AI 深入分析」后，本页才加载推理程序。所选模型在设备上运行，只接收你在这次 AI 梳理中写下的文字和相应的资料卡。只有你从手记中勾选并带到分析页的片段才会参与分析。外部服务的数据处理以其政策为准。退出会释放本次分析内容，不删除你下载的模型文件。主动访问魔搭下载模型或打开原文时，外部网站会接收相应的访问请求。</p><p>浏览器另记一个“已进入首页”的标记，方便下次跳过引导。它不含输入内容，清空手记不会删掉这个标记。</p>
  <h2>本机加密的边界</h2><p>加密不能保护已经解锁的屏幕、受损的设备或不可信的浏览器扩展。输入法、浏览器同步和系统功能也可能处理文字。${offline ? '移动、重命名文件或换用浏览器后，手记可能无法读取，请提前导出备份。' : '本站与该组织其他 Pages 网站共享浏览器来源，建议使用独立浏览器配置或下载本地版。'}不要写入姓名、地址等身份信息。</p>
  <h2>备份与删除</h2><p>在“我的手记”中解锁后可导出加密备份。清除浏览器数据、隐私浏览结束或设备丢失均可能导致手记丢失。可在未创建手记的浏览器导入备份。删除仅影响本机网站数据，已下载的文件需自行删除。</p></section>`,
     'privacy',
@@ -109,7 +108,16 @@ function go(where) {
   if (where !== 'journal' && isOpen()) lock(false);
   reset();
   current = where;
-  ({ home, welcome, explore, about, privacy, journal })[where]();
+  if (where === 'account') {
+    current = 'journal';
+    journal();
+    return accountDialog();
+  }
+  if (where === 'settings-ai') {
+    current = 'home';
+    return handle('ai-settings');
+  }
+  ({ home, welcome, explore, about, privacy, journal, walkthrough })[where]();
 }
 function navigate(where) {
   if (where === 'home') completeIntro();
@@ -160,7 +168,7 @@ function launch(kind, text = '', prompt = '') {
 }
 function sessionBar() {
   const s = session;
-  return `<div class="between heading">${action('exit', s.from === 'explore' ? '返回探索' : '退出', 'plain', 'back')}<span>${esc(s.name)}</span>${action('help', '寻求帮助', 'plain', 'help')}</div>`;
+  return `<div class="between heading">${action('exit', s.from === 'explore' ? '返回探索' : '退出', 'plain', 'back')}<span>${esc(s.name)}</span></div>`;
 }
 function stepView() {
   const { kind, steps, i, answers } = session,
@@ -214,7 +222,24 @@ function summarize() {
 }
 function handle(a, b) {
   const opening = $('#opening')?.value.trim() || '';
-  if (a === 'ai-start') {
+  if (a === 'settings') {
+    show('设置', `<div class="setting-list">
+      ${[['tour','使用引导'], ['ai','AI 设置'], ['privacy','隐私设置'], ['help','帮助'], ['account','账号'], ['about','关于知己']]
+        .map(([key, name]) => action('setting:' + key, name + icon('arrow'), 'setting-item')).join('')}
+    </div>`, 'settings-dialog');
+    modal.querySelector('.setting-item').focus();
+    return;
+  }
+  if (a === 'setting') {
+    close();
+    if (b === 'help') return handle('help');
+    if (b === 'ai' && $('#ai-page')) return aiAction('ai-settings');
+    if (b === 'ai' && $('#opening')) return handle('ai-settings');
+    if (b === 'tour' && $('#opening')) return walkthrough();
+    if (b === 'tour' && $('.tutorial')) return;
+    return navigate(({ ai: 'settings-ai', tour: 'walkthrough', account: 'account', privacy: 'privacy', about: 'about' })[b]);
+  }
+  if (a === 'ai-start' || a === 'ai-settings') {
     const text = session
       ? notes()
           .map(([, v]) => v)
@@ -243,12 +268,11 @@ function handle(a, b) {
         ),
     });
     if (started) session = null;
+    if (started && a === 'ai-settings') aiAction(a);
     return;
   }
   if (a.startsWith('ai-')) return aiAction(a);
   switch (a) {
-    case 'account':
-      return accountDialog();
     case 'select-account':
       return selectAccount();
     case 'sign-out':
@@ -262,11 +286,9 @@ function handle(a, b) {
       go('home');
       $('#opening').value = text;
       $('#opening').focus();
-      toast('手记已锁定。核对好这段原话，再点「分析这段经历」。');
+      toast('手记已锁定。核对好这段原话，再点「按规则拆解」。');
       return;
     }
-    case 'tour':
-      return walkthrough();
     case 'sample':
       return sample(b);
     case 'principles':
@@ -278,11 +300,6 @@ function handle(a, b) {
       if (text !== null) $('#opening').value = text;
       return;
     }
-    case 'info':
-      return show(
-        '这里默认不保存',
-        `<p>初步拆解和自主梳理用本机规则与预写内容。选择模型文件并开始深入分析，AI 才会在浏览器中运行。两种方式都不上传正文。未主动保存的文字在刷新或退出时丢弃。</p><p>仅当你选择存入手记时才在这个浏览器加密保存。使用共用设备时请谨慎输入。</p><button data-go="privacy" class="secondary">查看隐私设置</button>`,
-      );
     case 'close':
       close();
       clearPending();
@@ -373,6 +390,7 @@ document.addEventListener('input', (e) => {
 });
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Enter' || e.isComposing) return;
+  if (e.target.closest('.provider')) return;
   if (e.target.type === 'password') {
     e.preventDefault();
     (modal.open ? modal : main).querySelector('.primary')?.click();
@@ -400,3 +418,25 @@ window.addEventListener('pagehide', () => {
   go(firstPage());
 });
 go(firstPage());
+
+
+// A hardware keyboard leaves the usable viewport intact. Keep navigation visible then.
+const viewport = window.visualViewport;
+if (viewport) {
+  let fullHeight = viewport.height;
+  function updateKeyboard() {
+    const typing = document.activeElement?.matches('textarea, input:not([type=checkbox]):not([type=file])');
+    if (!typing) fullHeight = viewport.height;
+    const covered = typing && fullHeight - viewport.height > 120;
+    document.documentElement.classList.toggle('keyboard-visible', !!covered);
+    if (covered && !modal.open) {
+      const field = document.activeElement;
+      const rect = field.getBoundingClientRect();
+      if (rect.bottom > viewport.offsetTop + viewport.height || rect.top < viewport.offsetTop)
+        field.scrollIntoView({block:'center', behavior:'instant'});
+    }
+  }
+  viewport.addEventListener('resize', updateKeyboard);
+  document.addEventListener('focusin', updateKeyboard);
+  document.addEventListener('focusout', () => requestAnimationFrame(updateKeyboard));
+}
