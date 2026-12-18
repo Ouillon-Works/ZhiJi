@@ -1,0 +1,11 @@
+[package]
+name="zhiji"
+version="0.3.1"
+edition="2021"
+[build-dependencies]
+tauri-build="2"
+[dependencies]
+tauri={version="2",features=["custom-protocol"]}
+[profile.release]
+strip=true
+opt-level="s"

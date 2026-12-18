@@ -1,0 +1,41 @@
+.provider {
+  margin: 1rem 0;
+  overflow-wrap: anywhere;
+}
+.provider label {
+  display: grid;
+  gap: .35rem;
+  margin-bottom: .85rem;
+}
+.provider input, .provider select {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: .6rem;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.provider [hidden], #ai-page .model[hidden] { display: none; }
+.remote-review {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 32vh;
+  overflow: auto;
+  padding: .75rem;
+  border: 1px solid var(--line);
+}
+.remote-destination { overflow-wrap: anywhere; }
+
+#ai-setup { margin-top: 1rem; scroll-margin-top: 12px; }
+#ai-setup summary { min-height: 44px; padding-block: 9px; color: var(--green); cursor: pointer; }
+#setup-hint { color: var(--ink); margin: .25rem 0 .75rem; }
+@media (prefers-reduced-motion: no-preference) {
+  #ai-setup[open] > :not(summary) { animation: open-settings .16s ease-out; }
+  @keyframes open-settings {
+    from { opacity: .35; transform: translateY(-5px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}

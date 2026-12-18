@@ -25,7 +25,7 @@ with sync_playwright() as pw:
 
     click("直接开始")
     page.locator("#opening").fill(account)
-    click("分析这段经历")
+    click("按规则拆解")
     for lens in ["佛教", "道教"]:
         page.get_by_label(lens, exact=True).check()
     page.locator("#model-file").set_input_files(str(model))
@@ -76,8 +76,8 @@ with sync_playwright() as pw:
     click("存入手记")
     judgment = "我想先核对发送记录，不用急着改方案。"
     page.locator("#own-take").fill(judgment)
-    page.locator("[type=password]").first.fill("fictional test only")
-    page.locator("[type=password]").last.fill("fictional test only")
+    page.locator("dialog [type=password]").first.fill("fictional test only")
+    page.locator("dialog [type=password]").last.fill("fictional test only")
     click("加密保存")
     expect(page.locator("#journal .entry")).to_contain_text(account)
     page.locator("#journal .entry").click()
