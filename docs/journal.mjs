@@ -1,11 +1,11 @@
-import { STORE, seal, unseal } from './vault.mjs';
+import { STORE, accountKey, seal, unseal } from './vault.mjs';
 import { flows, risk } from './guide.mjs';
 import { $, main, modal, icon, esc, action, show, close, error, paint, toast, help } from './ui.mjs';
 const passField = (label = '手记口令', id = 'pass') =>
   `<label class="field">${label}<input type="password" id="${id}" maxlength="256" autocomplete="off" placeholder="至少 10 个字符" spellcheck="false"></label>`;
 const dateOf = (n) =>
   new Date(n).toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' });
-const invalid = '口令不正确，或加密数据已损坏。请核对后重试。';
+const invalid = '账号或口令不正确，或加密数据已损坏。请核对后重试。';
 let password = '',
   entries = [],
   original = null,
@@ -15,9 +15,48 @@ let password = '',
   timer,
   writing = false;
 let afterSave = () => {};
+let active = STORE;
+let account = '';
+export function accountPanel() {
+  return `<p class="muted">${icon('lock')} ${account ? '本机账号：' + esc(account) : '默认手记（未选账号）'} · ${action('account', '切换本机账号', 'plain')}</p>`;
+}
+export function forgetAccount() {
+  lock(false);
+  active = STORE;
+  account = '';
+}
+export function accountDialog() {
+  show(
+    '切换本机账号',
+    `<p>共用设备时，每人用不同的代号和长口令。这里只选择手记库，读取内容还要验证口令。切换后会锁定旧手记。</p>
+  <label class="field">本机账号<input id="account-name" autocomplete="off" spellcheck="false" maxlength="48" placeholder="输入代号，不要用真名"></label>
+  <p class="muted">首次保存时设置口令。恢复备份也需要原代号和口令，不支持找回或跨设备同步。留空可回到默认手记。</p>
+  ${action('select-account', '进入手记库', 'primary')}`,
+  );
+}
+export async function selectAccount() {
+  const input = $('#account-name');
+  if (!input || writing) return;
+  const name = input.value.trim().normalize('NFC');
+  const rev = generation;
+  writing = true;
+  try {
+    const next = await accountKey(name);
+    if (generation !== rev || !modal.open || input !== $('#account-name')) return;
+    forgetAccount();
+    active = next;
+    account = name;
+    close();
+    journal();
+  } catch {
+    error('当前环境无法切换账号，未更改任何手记。');
+  } finally {
+    writing = false;
+  }
+}
 export function hasVault() {
   try {
-    return localStorage.getItem(STORE) !== null;
+    return localStorage.getItem(active) !== null;
   } catch {
     return false;
   }
@@ -36,12 +75,12 @@ export function editing() {
   return !!$('#edit-entry') || [...main.querySelectorAll('#compare textarea')].some((t) => t.value.trim());
 }
 function raw() {
-  return localStorage.getItem(STORE);
+  return localStorage.getItem(active);
 }
 function write(before, after) {
   if (raw() !== before) throw Error('changed');
-  if (after === null) localStorage.removeItem(STORE);
-  else localStorage.setItem(STORE, after);
+  if (after === null) localStorage.removeItem(active);
+  else localStorage.setItem(active, after);
 }
 function showError(e, read = false) {
   if (e.message === 'changed') return error('其他页面改动过手记。请先锁定，再重新打开。');
@@ -58,6 +97,7 @@ export function lock(refresh = true) {
   password = '';
   original = null;
   pending = null;
+  afterSave = () => {};
   if (refresh) {
     if (modal.open) close();
     if ($('#journal')) journal();
@@ -88,7 +128,7 @@ export function journal() {
   const empty = `<div class="empty"><img src="art/book.svg" alt=""><h2>这里还没有手记</h2><p>只收下你决定留下的文字。想写的时候，从一件小事开始。</p>${action('flow:moment', '写一篇手记', 'primary', 'edit')}</div>`;
   const list = entries.map((row) => entryButton(row, 'open')).join('');
   paint(
-    `<section id="journal" class="wrap"><div class="headline"><h1>我的手记</h1>${password ? tools() : ''}</div>${password ? `<p class="muted">${icon('lock')} 已在本机解锁，闲置 5 分钟后自动锁定。</p>${list || empty}` : exists ? `<div class="paper login"><div class="round">${icon('lock')}</div><h2>解锁本机手记</h2><p>手记保存在这个浏览器里，没有云端口令找回功能。</p>${passField()}<p class="error" role="alert"></p>${action('unlock', '解锁手记', 'primary')} <button class="plain" data-go="privacy">隐私设置</button></div>` : `${empty}<div class="center"><label class="plain file">${icon('up')}从加密备份恢复<input type="file" accept=".zhiji,.json,application/json" id="restore-file"></label><p class="error" role="alert"></p></div>`}</section>`,
+    `<section id="journal" class="wrap"><div class="headline"><h1>我的手记</h1>${password ? tools() : ''}</div>${accountPanel()}${password ? `<p class="muted">${icon('lock')} 已在本机解锁。切到后台或闲置 5 分钟会锁定，未保存的编辑会丢失。</p>${list || empty}` : exists ? `<div class="paper login"><div class="round">${icon('lock')}</div><h2>解锁本机手记</h2><p>手记保存在这个浏览器里，没有云端口令找回功能。</p>${passField()}<p class="error" role="alert"></p>${action('unlock', '解锁手记', 'primary')} <button class="plain" data-go="privacy">隐私设置</button></div>` : `${empty}<div class="center"><label class="plain file">${icon('up')}从加密备份恢复<input type="file" accept=".zhiji,.json,application/json" id="restore-file"></label><p class="error" role="alert"></p></div>`}</section>`,
     'journal',
   );
 }
@@ -146,7 +186,7 @@ export function askSave(kind, notes, done, { ownTake = false } = {}) {
   const first = !hasVault();
   show(
     '选择存入手记的内容',
-    `<p>只在当前浏览器加密保存。清除站点数据或更换设备后，需要备份才能恢复。</p>
+    `<p>保存到${account ? '本机账号「' + esc(account) + '」' : '默认手记'}。仅在此浏览器加密保存。共用设备请先在「我的手记」选择自己的本机账号，再开始写。</p>
  <label class="field">手记标题<input id="title" autocomplete="off" maxlength="80" value="${esc(flows[kind].name)}"></label>
  <div class="checks">${notes.map(([k, v], i) => `<label><input type="checkbox" value="${i}" checked><span><b>${esc(k)}</b>${esc(v)}</span></label>`).join('')}</div>
  ${ownTake ? '<label class="field">我的判断（选填，不交给 AI）<textarea id="own-take" maxlength="4000" autocomplete="off" spellcheck="false" rows="2" placeholder="这件事里，我更愿意相信的是…"></textarea></label>' : ''}
@@ -155,7 +195,7 @@ export function askSave(kind, notes, done, { ownTake = false } = {}) {
   );
 }
 async function persist(rows, pass, prev, rev) {
-  const blob = await seal(rows, pass);
+  const blob = await seal(rows, pass, active);
   if (rev !== generation) return false;
   write(prev, blob);
   setData(pass, rows, blob);
@@ -256,8 +296,8 @@ export async function vaultAction(act, id) {
       return;
     case 'wipe':
       show(
-        '清空本机全部手记？',
-        `<p>此操作无法撤销。清空后只能从已有备份恢复，请确认已保存需要的内容。</p><div class="actions">${action('wipe-yes', '确认清空', 'destructive')}${action('close', '取消', 'plain')}</div>`,
+        '清空当前手记库？',
+        `<p>只清空${account ? '本机账号「' + esc(account) + '」' : '默认手记'}。无法撤销，请先备份。</p>${passField('验证当前手记口令', 'wipe-pass')}<div class="actions">${action('wipe-yes', '确认清空', 'destructive')}${action('close', '取消', 'plain')}</div>`,
       );
       return;
   }
@@ -267,11 +307,15 @@ export async function vaultAction(act, id) {
   writing = true;
   try {
     if (act === 'wipe-yes') {
-      localStorage.removeItem(STORE);
+      const before = raw();
+      reading = true;
+      await unseal(before, $('#wipe-pass').value, active);
+      if (rev !== generation || !modal.open) return;
+      write(before, null);
       close();
       lock(false);
       journal();
-      toast('已清空本机手记');
+      toast('已清空当前手记库');
       return;
     }
     if (act === 'remove-yes') {
@@ -321,7 +365,7 @@ export async function vaultAction(act, id) {
     if (act === 'restore' || act === 'unlock') {
       reading = true;
       const blob = act === 'restore' ? pending.raw : prev;
-      const rows = await unseal(blob, pass);
+      const rows = await unseal(blob, pass, active);
       reading = false;
       if (rev !== generation) return;
       if (act === 'restore') write(null, blob);
@@ -342,7 +386,7 @@ export async function vaultAction(act, id) {
     }
     const item = { id: crypto.randomUUID(), kind: pending.kind, title, notes, date: Date.now() };
     reading = true;
-    const rest = password ? entries : prev ? await unseal(prev, pass) : [];
+    const rest = password ? entries : prev ? await unseal(prev, pass, active) : [];
     reading = false;
     if (await persist([item, ...rest], pass, password ? original : prev, rev)) {
       pending = null;
@@ -358,10 +402,16 @@ export async function vaultAction(act, id) {
   }
 }
 window.addEventListener('storage', (e) => {
-  if (e.key === STORE || e.key === null) {
+  if (e.key === active || e.key === null) {
     lock();
     toast('本机手记有变化，请重新打开');
   }
 });
 for (const type of ['pointerdown', 'keydown', 'input', 'scroll'])
   document.addEventListener(type, touch, { passive: true });
+
+// Do not leave an unlocked journal, a pending unlock or a typed password on a hidden tab.
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) return;
+  if ($('#journal') || $('#wipe-pass') || $('#account-name') || $('#pass')) lock();
+});

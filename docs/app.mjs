@@ -20,6 +20,10 @@ import {
   vaultAction,
   selectedExcerpts,
   hasVault,
+  accountPanel,
+  accountDialog,
+  selectAccount,
+  forgetAccount,
   isOpen,
   busy,
   editing,
@@ -85,7 +89,7 @@ function about() {
 }
 function privacy() {
   paint(
-    `<section class="wrap narrow story"><h1>隐私设置</h1><p>是否留下文字，由你决定。</p><div class="paper"><div class="label">${icon('lock')}本机手记 · ${isOpen() ? '已解锁' : hasVault() ? '已锁定' : '尚未创建'}</div><p>只有你选择并确认保存的文字才写入浏览器。请使用独立的长口令加密，忘记后无法找回。解锁后闲置 5 分钟自动锁定，离开手记页也会锁定。</p><div class="actions"><button class="secondary" data-go="journal">我的手记</button>${hasVault() ? action('wipe', '清空本机手记', 'plain danger') : ''}</div></div>
+    `<section class="wrap narrow story"><h1>隐私设置</h1><p>是否留下文字，由你决定。</p>${accountPanel()}<p>本机账号与 GitHub、Gitee 登录无关。共用设备请先选各自的账号，分别设置不同口令。交给别人前请退出并关闭其他标签页。</p>${action('sign-out', '退出本机账号', 'secondary')}<div class="paper"><div class="label">${icon('lock')}本机手记 · ${isOpen() ? '已解锁' : hasVault() ? '已锁定' : '尚未创建'}</div><p>只有你选择并确认保存的文字才写入浏览器。请使用独立的长口令加密，忘记后无法找回。解锁后闲置 5 分钟自动锁定，离开手记页或切到后台也会锁定。</p><div class="actions"><button class="secondary" data-go="journal">我的手记</button>${hasVault() ? action('wipe', '清空本机手记', 'plain danger') : ''}</div></div>
  <h2>临时内容</h2><p>网页不上传正文，不含广告、追踪或远程模型。${offline ? '当前为本地文件版，AI 模型需单独下载。' : '访问网页版时会向托管方 GitHub Pages 请求网页资源，托管方可能记录 IP 等访问数据。'}刷新或离开页面会丢弃未保存的输入；练习时请注意周围环境。</p>
  <h2>AI 和使用引导</h2><p>初步拆解在本机按规则匹配。你点击「开始 AI 深入分析」后，本页才加载推理程序。所选模型在设备上运行，只接收你在这次 AI 梳理中写下的文字和相应的资料卡。只有你从手记中勾选并带到分析页的片段才会参与分析。不用个人文字训练。退出会释放本次分析内容，不删除你下载的模型文件。主动访问魔搭下载模型或打开原文时，外部网站会接收相应的访问请求。</p><p>浏览器另记一个“已进入首页”的标记，方便下次跳过引导。它不含输入内容，清空手记不会删掉这个标记。</p>
  <h2>本机加密的边界</h2><p>加密不能保护已经解锁的屏幕、受损的设备或不可信的浏览器扩展。输入法、浏览器同步和系统功能也可能处理文字。${offline ? '移动、重命名文件或换用浏览器后，手记可能无法读取，请提前导出备份。' : '本站与该组织其他 Pages 网站共享浏览器来源，建议使用独立浏览器配置或下载本地版。'}不要写入姓名、地址等身份信息。</p>
@@ -243,6 +247,15 @@ function handle(a, b) {
   }
   if (a.startsWith('ai-')) return aiAction(a);
   switch (a) {
+    case 'account':
+      return accountDialog();
+    case 'select-account':
+      return selectAccount();
+    case 'sign-out':
+      forgetAccount();
+      go('home');
+      toast('已退出，此标签页中的临时文字已清除');
+      return;
     case 'bring-excerpts': {
       const text = selectedExcerpts();
       if (!text) return;
@@ -383,7 +396,7 @@ window.addEventListener('pageshow', (e) => {
   }
 });
 window.addEventListener('pagehide', () => {
-  lock(false);
+  forgetAccount();
   go(firstPage());
 });
 go(firstPage());

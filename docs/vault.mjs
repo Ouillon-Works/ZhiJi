@@ -42,12 +42,23 @@ async function keyFor(password, salt) {
     ['encrypt', 'decrypt'],
   );
 }
-export async function seal(entries, password) {
+// The unnamed notebook keeps the v1 format. A named backup needs its original account.
+export async function accountKey(name) {
+  if (!name) return STORE;
+  const digest = await crypto.subtle.digest('SHA-256', encoder.encode(name));
+  return STORE + ':' + pack(new Uint8Array(digest));
+}
+function parameters(iv, account) {
+  return account === STORE
+    ? { name: 'AES-GCM', iv }
+    : { name: 'AES-GCM', iv, additionalData: encoder.encode(account) };
+}
+export async function seal(entries, password, account = STORE) {
   if (!validEntries(entries)) throw Error('format');
   const iv = crypto.getRandomValues(new Uint8Array(12)),
     salt = crypto.getRandomValues(new Uint8Array(16));
   const bytes = await crypto.subtle.encrypt(
-    { name: 'AES-GCM', iv },
+    parameters(iv, account),
     await keyFor(password, salt),
     encoder.encode(JSON.stringify(entries)),
   );
@@ -55,7 +66,7 @@ export async function seal(entries, password) {
   if (raw.length > 5000000) throw Error('capacity');
   return raw;
 }
-export async function unseal(raw, password) {
+export async function unseal(raw, password, account = STORE) {
   if (!string(raw, 5000000)) throw Error('size');
   const box = JSON.parse(raw);
   if (
@@ -71,7 +82,7 @@ export async function unseal(raw, password) {
     salt = unpack(box.salt);
   if (iv.length !== 12 || salt.length !== 16) throw Error('format');
   const bytes = await crypto.subtle.decrypt(
-    { name: 'AES-GCM', iv },
+    parameters(iv, account),
     await keyFor(password, salt),
     unpack(box.data),
   );
