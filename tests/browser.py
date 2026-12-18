@@ -50,17 +50,9 @@ with sync_playwright() as pw:
     def vault():
         return page.evaluate('localStorage.getItem("zhiji:sealed:v1")')
 
-    def check_footer():
-        footer = page.locator(".foot button")
-        footer.evaluate("el => el.scrollIntoView({block:'end', behavior:'instant'})")
-        assert footer.evaluate("""el => {
-          const r = el.getBoundingClientRect(), f = el.parentNode.getBoundingClientRect();
-          const s = getComputedStyle(el);
-          const limit = innerWidth <= 760 ? document.querySelector("nav").getBoundingClientRect().top : innerHeight;
-          return Math.abs((r.left+r.right)-(f.left+f.right)) < 2 && r.height >= 44 &&
-            r.bottom <= limit + 1 && s.backgroundColor === 'rgba(0, 0, 0, 0)' && s.borderTopWidth === '0px';
-        }""")
-        page.evaluate("window.scrollTo({top:0,behavior:'instant'})")
+    def check_no_footer():
+        expect(page.locator("footer, .foot")).to_have_count(0)
+        expect(page.get_by_role("button", name="紧急求助", exact=True)).to_have_count(0)
 
     def check_prompt():
         prompt = page.locator(".inspiration [data-do=prompt]")
@@ -78,7 +70,7 @@ with sync_playwright() as pw:
         page.keyboard.press("Tab")
         expect(prompt).to_be_focused()
         assert prompt.evaluate("el => getComputedStyle(el).outlineStyle !== 'none'")
-        check_footer()
+        check_no_footer()
 
     def welcome():
         page.goto(url, wait_until="networkidle")
@@ -100,18 +92,24 @@ with sync_playwright() as pw:
             ? getComputedStyle(nav).position === 'fixed' && Math.abs(r.bottom-innerHeight) < 2
             : r.bottom <= document.querySelector("header").getBoundingClientRect().bottom;
         }""")
-        expect(page.locator("footer")).to_have_text("紧急求助")
-        expect(page.locator("footer button")).to_be_visible()
-        check_footer()
+        assert page.locator(".welcome").evaluate("""el => {
+          const mobile = innerWidth <= 760;
+          const bottom = mobile ? document.querySelector("nav").getBoundingClientRect().top : innerHeight;
+          const bounds = el.getBoundingClientRect();
+          const image = getComputedStyle(el, mobile ? "::before" : null);
+          return image.backgroundImage.includes("lake.webp") && image.backgroundSize.includes("cover")
+            && Math.abs(bounds.bottom - bottom) <= 1 && Math.abs(bounds.top) <= 1
+            && (!mobile || Math.abs(parseFloat(image.height) - bounds.height) <= 1)
+            && el.querySelector(".primary").getBoundingClientRect().bottom <= bottom;
+        }""")
+        check_no_footer()
         assert not page.locator("main textarea").count()
         assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
 
     welcome()
     shot("welcome")
-    click("紧急求助")
-    expect(page.get_by_role("dialog")).to_contain_text("需要及时帮助")
-    page.keyboard.press("Escape")
     setting("帮助")
+    expect(page.get_by_role("dialog")).to_contain_text("当地紧急服务")
     expect(page.get_by_role("dialog")).to_contain_text("需要及时帮助")
     page.keyboard.press("Escape")
     setting("使用引导")

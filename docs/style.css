@@ -135,7 +135,6 @@ a:hover {
 .bar,
 .between,
 .tools,
-.foot,
 nav,
 .actions,
 .section-title,
@@ -467,17 +466,6 @@ nav [aria-current]:after {
   font-size: 13px;
   justify-content: center;
   margin-top: 20px;
-}
-.foot {
-  justify-content: center;
-  font-size: 13px;
-  color: var(--mute);
-  padding: 0 0 6px;
-}
-.foot button {
-  color: #28634f;
-  text-decoration: underline;
-  text-underline-offset: 4px;
 }
 .wrap,
 .interior {
@@ -1161,9 +1149,6 @@ dialog .actions {
   .inspiration svg {
     width: 16px;
   }
-  .foot {
-    font-size: 12px;
-  }
   .topic-grid {
     grid-template-columns: 1fr;
     gap: 13px;
@@ -1691,10 +1676,10 @@ button:disabled,
 }
 @media (max-width: 760px) {
   .welcome {
-    display: block;
-    min-height: 0;
-    padding: 23px 0 30px;
-    --scene: clamp(305px, 60vw, 370px);
+    display: grid;
+    min-height: calc(100vh - var(--bottom));
+    min-height: calc(100dvh - var(--bottom));
+    padding-bottom: clamp(20px, 4dvh, 42px);
     background: #f7f6eb;
     position: relative;
     isolation: isolate;
@@ -1704,10 +1689,18 @@ button:disabled,
     position: absolute;
     inset: 0;
     z-index: -1;
-    height: var(--scene);
     background:
-      linear-gradient(to bottom, #fff9eef2 0%, #fffbef99 31%, transparent 50%, transparent 72%, #f7f6eb 100%),
-      url('./art/lake.webp') 84% top/auto 100% no-repeat;
+      linear-gradient(#fffdf5e8, #fffdf5a6 24%, transparent 39%, transparent 67%, #fffdf5c9 86%, #fffdf571),
+      url('./art/lake.webp') 79% center/cover no-repeat;
+  }
+  .welcome .frame {
+    margin-block: 0;
+    display: grid;
+  }
+  .letter {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
   }
   .signature {
     font-size: 13px;
@@ -1722,7 +1715,9 @@ button:disabled,
     letter-spacing: 0;
   }
   .letter p:first-of-type {
-    margin-top: calc(var(--scene) - 72px - clamp(67px, 19.6vw, 101px));
+    margin-top: auto;
+    padding-top: 130px;
+    text-shadow: 0 1px 6px var(--white);
   }
   .letter .actions {
     margin-top: 20px;
@@ -2014,18 +2009,15 @@ main > :is(.ways,.wrap,.interior):last-child { padding-bottom: 6px; }
 @media(min-width:761px){
  body:has(.hero,.welcome){--nav-h:82px}
  .welcome,.hero{margin-top:calc(-1 * var(--nav-h));padding-top:var(--nav-h);background:linear-gradient(90deg,#fffdf4ec,#fffdf4c2 32%,#fffdf400 63%),url('./art/lake.webp') 65% 66%/cover no-repeat}
- .welcome{min-height:max(500px,calc(100svh - 50px));padding-bottom:26px}
+ .welcome{min-height:100vh;min-height:100dvh;padding-bottom:26px}
  .hero{height:clamp(548px,46vw,820px)}
  .hero:before{display:none}
  .letter h1{font-size:clamp(41px,4.3vw,72px);line-height:1.28}
  .letter .actions{justify-content:flex-start}
 }
-@media(min-width:761px) and (max-width:1200px){body:has(.hero,.welcome){--nav-h:74px}}
+@media(min-width:761px) and (max-width:1180px){body:has(.hero,.welcome){--nav-h:74px}}
 @media(max-width:760px){
  .welcome,.hero{margin-top:calc(-1 * var(--top));padding-top:calc(var(--top) + 10px)}
- .welcome{--scene:calc(clamp(440px,92vw,552px) + env(safe-area-inset-top,0px));min-height:calc(100svh - 50px - var(--bottom));padding-bottom:6px}
- .welcome:before{background:linear-gradient(#fffdf5d9,#fffdf59c 33%,transparent 49%,transparent 82%,#f7f6eb 100%),url('./art/lake.webp') 82% center/cover no-repeat}
- .letter p:first-of-type{margin-top:calc(var(--scene) - var(--top) - 10px - clamp(67px,19.6vw,101px))}
  .hero{background-size:cover;background-position:82% center}
  .hero::before{background:linear-gradient(#fffdf5e8,#fffdf5c9 28%,transparent 45%,transparent 64%,#f7f6eb 85%)}
  .hero-in{padding-top:0}
@@ -2052,7 +2044,7 @@ main > :is(.ways,.wrap,.interior):last-child { padding-bottom: 6px; }
 .setting-list [data-do="setting:about"] { display: none; }
 .setting-item svg { color: var(--mute); }
 .setting-item:is(:focus-visible,:hover) { color: var(--green); background: #eff5ed; }
-.tools [data-do='settings'], .foot button { min-height: 44px; }
+.tools [data-do='settings'] { min-height: 44px; }
 body {
   padding-inline: env(safe-area-inset-left,0px) env(safe-area-inset-right,0px);
 }
