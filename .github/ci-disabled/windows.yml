@@ -1,0 +1,109 @@
+# Inert template outside the Actions workflow directory. No caller is provided.
+name: Windows portable
+on:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  portable:
+    if: ${{ fromJSON('false') }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x86
+            target: i686-pc-windows-msvc
+          - arch: x64
+            target: x86_64-pc-windows-msvc
+          - arch: arm64
+            target: aarch64-pc-windows-msvc
+    env:
+      TARGET: ${{ matrix.target }}
+      ARCH: ${{ matrix.arch }}
+    runs-on: windows-2022
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: src-tauri
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prepare Windows icon and check packaged web entry
+        run: |
+          python -m pip install Pillow
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          @'
+          import json,pathlib
+          from PIL import Image
+          f=pathlib.Path('tauri.conf.json')
+          j=json.loads(f.read_text(encoding='utf-8'))
+          entry=pathlib.Path(j['build']['frontendDist'])/'index.html'
+          if not entry.is_file() or not entry.stat().st_size:
+              raise SystemExit(f'Missing or empty {entry}')
+          Image.open('icons/icon.png').save('icons/icon.ico')
+          with Image.open('icons/icon.ico') as icon:
+              if icon.format != 'ICO' or (256, 256) not in icon.ico.sizes():
+                  raise SystemExit('Expected an ICO with a 256px frame')
+          if 'icons/icon.ico' not in j['bundle']['icon']:
+              j['bundle']['icon'].append('icons/icon.ico')
+          f.write_text(json.dumps(j,ensure_ascii=False),encoding='utf-8')
+          '@ | python -
+      - name: Install MSVC target
+        run: rustup target add $env:TARGET
+      - name: Compile release
+        run: cargo build --release --locked --target $env:TARGET
+      - name: Validate PE architecture, format and GUI subsystem
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $metadata = cargo metadata --locked --no-deps --format-version 1
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $name = ($metadata | ConvertFrom-Json).packages[0].name
+          $exe = Resolve-Path "target/$env:TARGET/release/$name.exe"
+          $bytes = [IO.File]::ReadAllBytes($exe.Path)
+          $machine = @{ x86 = 0x014c; x64 = 0x8664; arm64 = 0xaa64 }[$env:ARCH]
+          $magic = if ($env:ARCH -eq 'x86') { 0x10b } else { 0x20b }
+          if ($bytes.Length -lt 64 -or [BitConverter]::ToUInt16($bytes,0) -ne 0x5a4d) { throw 'Missing MZ header' }
+          $pos = [BitConverter]::ToUInt32($bytes,60)
+          if ($pos -lt 64 -or $pos -gt $bytes.Length - 94 -or
+              [BitConverter]::ToUInt32($bytes,$pos) -ne 0x4550 -or
+              [BitConverter]::ToUInt16($bytes,$pos+4) -ne $machine -or
+              [BitConverter]::ToUInt16($bytes,$pos+24) -ne $magic -or
+              [BitConverter]::ToUInt16($bytes,$pos+92) -ne 2) {
+            throw "Expected a Windows $env:ARCH GUI executable"
+          }
+          New-Item -ItemType Directory -Path portable
+          Copy-Item $exe.Path portable
+      - name: Require a visible main window on x64 and x86
+        if: matrix.arch != 'arm64'
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $exe = Get-Item portable/*.exe
+          $app = Start-Process $exe.FullName -PassThru
+          try {
+            for ($i=0; $i -lt 30; $i++) {
+              Start-Sleep -Seconds 1
+              $app.Refresh()
+              if ($app.HasExited) { throw 'App exited early' }
+              if ($app.MainWindowHandle -ne 0) { break }
+            }
+            if ($app.MainWindowHandle -eq 0) { throw 'No main window' }
+          } finally {
+            if (!$app.HasExited) { $app.Kill($true) }
+          }
+      - name: Record ARM64 validation boundary
+        if: matrix.arch == 'arm64'
+        run: |
+          'ARM64 was cross-compiled and PE-checked only. No Windows ARM64 launch test ran.' >> $env:GITHUB_STEP_SUMMARY
+      - name: Write SHA-256 checksum
+        run: |
+          $exe = Get-Item portable/*.exe
+          $hash = (Get-FileHash -Algorithm SHA256 $exe.FullName).Hash
+          "$hash  $($exe.Name)" | Set-Content portable/SHA256SUMS.txt -Encoding ascii
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-${{ matrix.arch }}
+          path: src-tauri/portable/
+          if-no-files-found: error
