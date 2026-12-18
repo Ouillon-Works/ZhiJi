@@ -143,3 +143,116 @@ test('only complete, bounded, safe model responses can be displayed', () => {
   }
   assert.throws(() => parseAnswer('not json', labels));
 });
+
+import { disciplines, library } from '../docs/knowledge.mjs';
+
+test('seven lenses with provenance, including strictly opt-in interpretations', () => {
+  const options = Object.keys(disciplines);
+  assert.equal(options.length, 7);
+  for (const id of options) {
+    const cards = library.filter((c) => c.group === id);
+    assert.ok(cards.length >= 2, id);
+    for (const c of cards) {
+      assert.equal(new URL(c.url).protocol, 'https:');
+      assert.ok(c.source && c.method && c.title);
+    }
+  }
+  const cards = selectCards('我觉得不好意思拒绝，不敢说不，又答应帮忙。', ['psych']);
+  assert.match(cards[0].title, /拒绝/);
+  assert.match(selectCards('最近上夜班，时差很累', ['biology'])[0].title, /节律/);
+  assert.match(selectCards('一直被打断，任务来回切换', ['neuro'])[0].title, /切换/);
+  assert.match(selectCards('觉得自己没用，妈妈住院我连续照顾了五晚，没人换班', ['psych'])[0].title, /分担/);
+  assert.match(selectCards('我想转行，之前做过产品，担心收入', ['psych'])[0].title, /在意/);
+  const msg = messagesFor(['同事没回消息'], selectCards('同事没回消息', ['psych']))[0].content;
+  assert.doesNotMatch(msg, /王弼|玄学|佛教|道教/);
+  assert.match(msg, /另一种解释/);
+  assert.match(msg, /分辨/);
+  assert.doesNotMatch(msg, /40字以内/);
+  for (const s of [
+    '你多巴胺不足',
+    '你的杏仁核失控',
+    '你命里注定贫穷',
+    '你是讨好型人格',
+    '他一定是故意的',
+    '你应该马上辞职',
+  ])
+    assert.equal(safeAnswer(s), false, s);
+});
+
+test('immediate reading quotes the account and changes course with evidence', async () => {
+  const cases = [
+    ['昨天下午我给同事发了方案，到今天还没收到回复。我有些不安，觉得肯定是我做错了。', 'reply'],
+    ['同事没回，我说错了，我检查后发现我没点发送。', 'unsent'],
+    ['我不敢拒绝朋友，每次都答应，后来又很委屈', 'boundary'],
+    ['家里妈妈住院，我照顾了五晚，但姐姐还没来换班。', 'care'],
+    ['我以前办过读书会，想转行做课程，但不能断收入。', 'direction'],
+    ['我总是拖延，报告迟迟没开始，怕做不好。', 'delay'],
+    ['我昨晚只睡了四个小时，今天开会走神，我觉得自己什么都做不好', 'sleep'],
+    ['我原以为自己不会演讲，结果这次讲得很好。', 'contrast'],
+    ['今天的天很蓝', 'open'],
+  ];
+  for (const [text, key] of cases) {
+    const r = readAccount(text);
+    assert.equal(r.id, key, text);
+    assert.ok(r.quotes.length && r.quotes.every((v) => text.includes(v)));
+    assert.ok(r.options.length >= 2 && new Set(r.options.map((o) => o[1])).size === r.options.length);
+  }
+  const reply = readAccount(cases[0][0]);
+  assert.ok(reply.quotes.some((q) => q.includes('做错')));
+  assert.ok(reply.quotes.some((q) => q.includes('回复')));
+  const job = readAccount(cases[4][0]);
+  assert.ok(job.quotes.some((q) => q.includes('收入')));
+  assert.ok(job.quotes.some((q) => q.includes('读书会')));
+  for (const s of [
+    '',
+    '  ',
+    '不想再分析了',
+    '今天就到这里',
+    '只想说说',
+    '我不想活了',
+    '他威胁要打我',
+    '他不让我出门，还没收了我的手机',
+    '我被男友打了',
+    '我只想记下来',
+  ])
+    assert.equal(readAccount(s), null, s);
+});
+
+import { activeAccounts } from '../docs/knowledge.mjs';
+import { readAccount, clueLabel } from '../docs/reading.mjs';
+
+test('replace a mistaken premise, not an ordinary supplement or new event', () => {
+  const past = '消息已发，他故意没回。';
+  const fix = '更正：我没点发送，同事没有收到。';
+  const later = '刚才补发了。';
+  const cards = selectCards(fix, ['psych']);
+  assert.deepEqual(activeAccounts([past, fix, later]), [fix, later]);
+  assert.deepEqual(activeAccounts([past, '我说错了话，很后悔。']), [past, '我说错了话，很后悔。']);
+  assert.deepEqual(activeAccounts([past, '我说错了。还在草稿箱。']), ['我说错了。还在草稿箱。']);
+  const reading = readAccount(fix);
+  const msgs = messagesFor([past, fix], cards, reading);
+  assert.ok(!JSON.stringify(msgs).includes(past));
+  assert.ok(!msgs[0].content.includes(fix));
+  for (const s of [fix + later, '我担心没点发送', '我忘了发吗？', '我没按发送，后来发了。'])
+    assert.notEqual(readAccount(s).id, 'unsent', s);
+  const labels = sections(cards, false, reading);
+  assert.ok(!labels.includes('另一种解释'));
+  const fields = Object.fromEntries(labels.map((k) => [k, k + '，先看看期限。']));
+  assert.throws(
+    () => parseAnswer(JSON.stringify({ ...fields, 可以试试: '问同事是否收到。' }), labels, reading),
+    /contradiction/,
+  );
+  assert.throws(
+    () => parseAnswer(JSON.stringify({ ...fields, 可以试试: 'Check it.' }), labels, reading),
+    /invalid-answer/,
+  );
+});
+
+test('show contextual clues without claiming to establish facts', () => {
+  assert.equal(readAccount('朋友一直没回消息，我觉得是我说错话了。').id, 'reply');
+  assert.equal(readAccount('父母希望我早点结婚，但我还没想好。').id, 'expectations');
+  assert.equal(readAccount('我终于学会游泳了，朋友帮了我。').id, 'strength');
+  assert.match(clueLabel('肯定是我做错了'), /核对/);
+  assert.match(clueLabel('我很不安'), /感受/);
+  assert.match(clueLabel('我暂时离不开这份收入'), /条件/);
+});

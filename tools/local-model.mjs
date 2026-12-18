@@ -40,7 +40,7 @@ export async function infer(file, messages, labels, signal, status) {
       temperature: 0.25,
       top_p: 0.85,
       seed: 17,
-      max_tokens: 560,
+      max_tokens: 980,
       chat_template_kwargs: { enable_thinking: false },
       response_format: { type: 'json_schema', json_schema: { name: 'reflection', strict: true, schema } },
     });

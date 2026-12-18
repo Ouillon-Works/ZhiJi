@@ -1859,3 +1859,143 @@ button:disabled,
     margin-top: 4px;
   }
 }
+
+/* The first reading works even with no model, on a phone or in the offline ZIP. */
+#preview,
+.deeper,
+#ai-text {
+  scroll-margin-top: 94px;
+}
+#preview,
+.deeper {
+  outline: none;
+}
+.reading {
+  margin-bottom: 24px;
+}
+.reading .between,
+.revise {
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+.reading .label {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  color: var(--green);
+  font-size: 15px;
+  letter-spacing: 0.05em;
+}
+.inline-reading {
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+}
+.inline-reading h2 {
+  margin-top: 16px;
+  line-height: 1.5;
+}
+.snippets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 18px;
+  margin: 20px 0;
+  border-left: 3px solid #89aa92;
+  padding: 4px 0 4px 16px;
+  color: #3d604d;
+  line-height: 1.8;
+}
+.snippets > div {
+  min-width: 0;
+}
+.snippets small {
+  display: block;
+  font-size: 13px;
+  color: #587364;
+}
+.snippets q {
+  quotes: '“' '”';
+  overflow-wrap: anywhere;
+}
+.reading .reason,
+.fork details p,
+.deeper p {
+  line-height: 1.92;
+}
+.fork {
+  padding: clamp(16px, 3vw, 26px);
+  border-radius: 16px;
+  background: #f0f5ed;
+  margin: 24px 0 0;
+}
+.fork b {
+  font-size: 17px;
+  line-height: 1.75;
+}
+.fork .meta {
+  margin: 6px 0 16px;
+  line-height: 1.7;
+}
+.fork details {
+  border-top: 1px solid #cfdece;
+}
+.fork details:last-child {
+  margin-bottom: -8px;
+}
+.fork summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 13px 0;
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--green);
+}
+.fork summary::-webkit-details-marker {
+  display: none;
+}
+.fork summary svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+.fork details[open] svg {
+  transform: rotate(180deg);
+}
+.fork details p {
+  padding: 0 0 16px;
+  font-size: 15px;
+}
+.reading-foot {
+  margin-top: 20px;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+}
+.deeper {
+  margin-top: 30px;
+  padding-top: 28px;
+  border-top: 1px solid var(--line);
+}
+#preview-status:not(:empty) {
+  color: #a33e2f;
+  margin-top: 12px;
+}
+.revise {
+  margin-top: 15px;
+}
+.ai-write .lens-hint {
+  margin-top: -10px;
+  line-height: 1.8;
+  font-size: 14px;
+}
+@media (max-width: 520px) {
+  .reading-foot .secondary {
+    width: 100%;
+  }
+  .reading .meta {
+    font-size: 13px;
+  }
+  .under-compose span {
+    max-width: 60%;
+  }
+}

@@ -97,7 +97,7 @@ function view(id) {
   if (!e) return journal();
   selected = e;
   paint(
-    `<section id="journal" class="wrap narrow"><div class="between">${action('journal', '返回手记', 'plain', 'back')}${action('lock', '立即锁定', 'plain', 'lock')}</div><article class="paper"><span class="meta">${dateOf(e.date)} · ${flows[e.kind].name}</span><h1>${esc(e.title)}</h1>${e.notes.map(([k, v]) => `<div class="note"><b>${esc(k)}</b><p>${esc(v)}</p></div>`).join('')}<div class="actions">${entries.length > 1 ? action('compare', '对照另一篇', 'secondary', 'book') : ''}${action('edit', '编辑', 'secondary', 'edit')}${e.notes.length < 50 ? action('append', '补记后续') : ''}${action('remove', '删除', 'plain danger')}</div></article></section>`,
+    `<section id="journal" class="wrap narrow"><div class="between">${action('journal', '返回手记', 'plain', 'back')}${action('lock', '立即锁定', 'plain', 'lock')}</div><article class="paper"><span class="meta">${dateOf(e.date)} · ${flows[e.kind].name}</span><h1>${esc(e.title)}</h1>${e.notes.map(([k, v]) => `<div class="note"><b>${esc(k)}</b><p>${esc(v)}</p></div>`).join('')}<div class="actions">${e.notes.some(([k]) => k !== '我的判断') ? action('excerpt', '选片段再分析', 'secondary', 'sprout') : ''}${entries.length > 1 ? action('compare', '对照另一篇', 'secondary', 'book') : ''}${action('edit', '编辑', 'secondary', 'edit')}${e.notes.length < 50 ? action('append', '补记后续') : ''}${action('remove', '删除', 'plain danger')}</div></article></section>`,
     'journal',
   );
 }
@@ -188,9 +188,27 @@ document.addEventListener('change', async (e) => {
     toast('无法打开该文件');
   }
 });
+export function selectedExcerpts() {
+  if (!selected || !password || !modal.open) return;
+  const text = selected.notes
+    .filter(([k], i) => k !== '我的判断' && $(`#excerpt-${i}`)?.checked)
+    .map(([, v]) => v)
+    .join('\n');
+  if (!text.trim()) return error('请先勾选你想分析的片段。');
+  if (text.length > 4000) return error('超过 4000 字，请少选一些片段。');
+  return text;
+}
 export async function vaultAction(act, id) {
   if (writing) return;
   switch (act) {
+    case 'excerpt':
+      show(
+        '只带走你选的片段',
+        `<p>只把勾选的文字放进首页输入框，随后锁定手记。你可以先删改，再决定是否分析。“我的判断”不会带入，原手记不变。</p>
+      <div class="checks">${selected.notes.map(([k, v], i) => (k === '我的判断' ? '' : `<label><input type="checkbox" id="excerpt-${i}"><span><b>${esc(k)}</b>${esc(v)}</span></label>`)).join('')}</div>
+      <div class="actions">${action('bring-excerpts', '带到首页核对', 'primary')}${action('close', '取消', 'plain')}</div>`,
+      );
+      return;
     case 'compare':
       show(
         '再选一篇手记',
