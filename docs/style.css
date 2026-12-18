@@ -1450,6 +1450,9 @@ dialog .actions {
 .purpose h2 {
   margin-bottom: 18px;
 }
+.mission {
+  text-wrap: balance;
+}
 .purpose p,
 .instructions p,
 .source p {

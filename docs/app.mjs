@@ -4,6 +4,7 @@ import {
   forgetDraft,
   backToWriting,
   hasDraft,
+  mission,
   welcome,
   walkthrough,
   sample,
@@ -76,9 +77,9 @@ function explore() {
 }
 function about() {
   paint(
-    `<article class="wrap narrow story"><div class="between heading">${action('principles', '我们的理念', 'plain', 'sprout')}${action('tour', '使用引导', 'plain', 'book')}</div><h1>好好生活，是一种值得学习的能力。</h1><div class="landscape"></div><p>假如有一天，AI 帮你把一天的工作提前两小时做完了，你想怎么过这两个小时？</p><p>也许你想接孩子放学，和他慢慢走回家。也许你终于有空做那个惦记了好几年的小项目。也许你只想睡一觉。</p><p>还有一种可能：工作做得更快了，你却一点也没能早下班。</p><p>知己关心这几种答案。我们愿意听你说遇到了什么，也想知道，什么样的日子你愿意再过一次。希望你能照顾自己、爱身边的人、走自己选的路，做值得投入的事。</p><h2>你不欠知己一份作业</h2><p>这里没有连续打卡和幸福分数。你可以跳过任何问题，随时离开。等你不再需要打开这里，也很好。</p><h2>知己怎样陪你想一件事？</h2><p>我们把工作分给五个环节：研究资料、倾听经历、综合分析、回到生活、保护隐私和安全。现阶段由一个本机模型结合你选的资料回答，没有五位老师在背后读你的文字。</p><p>「分析这段经历」先按原话匹配预写的思路，点开不同答案，可以比较下一步。选择本机 Qwen3 模型后，AI 会结合你的原话和所选视角的读书笔记生成回答。科学研究不能直接解释一个人。魏晋玄学、佛教和道教作为可选的理解方式，不做预测。模型可能误解你，也可能说错。任何时候，你都可以更正或离开。</p>
+    `<article class="wrap narrow story"><div class="between heading">${action('principles', '我们的理念', 'plain', 'sprout')}${action('tour', '使用引导', 'plain', 'book')}</div><h1>好好生活，是一种值得学习的能力。</h1><div class="landscape"></div><p>假如有一天，AI 帮你把一天的工作提前两小时做完了，你想怎么过这两个小时？</p><p>也许你想接孩子放学，和他慢慢走回家。也许你终于有空做那个惦记了好几年的小项目。也许你只想睡一觉。</p><p>还有一种可能：工作做得更快了，你却一点也没能早下班。</p><p>知己关心这几种答案。我们愿意听你说遇到了什么，也想知道，什么样的日子你愿意再过一次。</p><p class="mission">${esc(mission)}</p><h2>你不欠知己一份作业</h2><p>这里没有连续打卡和幸福分数。你可以跳过任何问题，随时离开。等你不再需要打开这里，也很好。</p><h2>知己怎样陪你想一件事？</h2><p>我们把工作分给五个环节：研究资料、倾听经历、综合分析、回到生活、保护隐私和安全。现阶段由一个本机模型结合你选的资料回答，没有五位老师在背后读你的文字。</p><p>「分析这段经历」先按原话匹配预写的思路，点开不同答案，可以比较下一步。选择本机 Qwen3 模型后，AI 会结合你的原话和所选视角的读书笔记生成回答。科学研究不能直接解释一个人。魏晋玄学、佛教和道教作为可选的理解方式，不做预测。模型可能误解你，也可能说错。任何时候，你都可以更正或离开。</p>
  <details class="angles"><summary>查看知识库与原始出处</summary><p class="muted">这里是我们对原文的理解，不是临床结论，也不代表整个学派。模型只拿到选中视角的资料卡，不用你的记录训练。我们每月检索公开研究书目，待人工核对后才会更新资料卡。点击出处会打开外部网站。</p>${sourceList()}</details>
- <h2>使用前，请知道这些</h2><p>「自主梳理」和「自我探索」使用预写问题。你可以把小结带到 AI 页面，核对后再决定是否分析。知己是供成年人使用的自助预览版，尚未经过临床评估。没有真人咨询师，不提供诊断、治疗或专业咨询。</p><p>遇到紧急危险请立即联系当地紧急服务。这里无人值守，也不能代你呼救。</p><div class="actions">${action('help', '寻求帮助')}<button class="secondary" data-go="privacy">隐私设置</button>${offline ? '<span class="meta">正在使用本地版</span>' : `<a class="plain" rel="noreferrer" target="_blank" href="https://github.com/Ouillon-Works/ZhiJi/releases/latest">下载本地版 ${icon('arrow')}</a>`}</div><p class="meta">知己 · Ouillon Works · 0.3.0</p></article>`,
+ <h2>使用前，请知道这些</h2><p>「自主梳理」和「自我探索」使用预写问题。你可以把小结带到 AI 页面，核对后再决定是否分析。知己是供成年人使用的自助预览版，尚未经过临床评估。没有真人咨询师，不提供诊断、治疗或专业咨询。</p><p>遇到紧急危险请立即联系当地紧急服务。这里无人值守，也不能代你呼救。</p><div class="actions">${action('help', '寻求帮助')}<button class="secondary" data-go="privacy">隐私设置</button>${offline ? '<span class="meta">正在使用本地版</span>' : `<a class="plain" rel="noreferrer" target="_blank" href="https://github.com/Ouillon-Works/ZhiJi/releases/latest">下载本地版 ${icon('arrow')}</a>`}</div><p class="meta">知己 · Ouillon Works · 0.3.1</p></article>`,
     'about',
   );
 }

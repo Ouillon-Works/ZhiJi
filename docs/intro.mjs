@@ -1,6 +1,8 @@
 import { $, action, esc, icon, paint } from './ui.mjs';
 import { disciplines, library, sourceKind } from './knowledge.mjs';
 const marker = 'zhiji:onboarding:v1';
+export const mission =
+  '我们最终希望培养的，不是一个越来越擅长分析自己的人，而是一个越来越了解自己、能够爱自己和他人、有能力追求自己的事业，也能自在享受生活的人。';
 let finished = false;
 let draft = null;
 export function firstPage() {
@@ -39,8 +41,8 @@ export function welcome() {
  <p>也许你想陪家人散散步，做那个惦记了很久的小项目，<br class="wide-only">也许你只想好好睡一觉。</p>
  <div class="actions">${action('tour', `查看使用引导 ${icon('arrow')}`, 'primary')}${action('enter', '直接开始', 'plain')}</div>
  </div></div></section>
- <section class="frame purpose"><img src="./art/boat.svg" alt=""><div><h2>我们希望，知己能帮你过上自己喜欢的日子。</h2>
- <p>你可以和 AI 一起梳理一段经历，看看当时的处境和你的做法，也可以挑一个你感兴趣的角度再想一想。想清楚自己在意什么，再去照顾自己、爱身边的人，做愿意投入的事业。</p>
+ <section class="frame purpose"><img src="./art/boat.svg" alt=""><div><h2>我们为什么做知己</h2>
+ <p class="mission">${esc(mission)}</p>
  <p>我们盼着有一天，遇到相似的事，你自己就能拿定主意。那时，少打开几次知己，也很好。</p></div></section>`);
 }
 const examples = {

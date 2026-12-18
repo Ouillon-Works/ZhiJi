@@ -5,6 +5,8 @@ from pathlib import Path
 import sys
 from urllib.parse import urljoin, unquote
 
+MISSION = "我们最终希望培养的，不是一个越来越擅长分析自己的人，而是一个越来越了解自己、能够爱自己和他人、有能力追求自己的事业，也能自在享受生活的人。"
+
 out = Path("screens")
 out.mkdir(exist_ok=True)
 url = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:4927/"
@@ -42,6 +44,7 @@ with sync_playwright() as pw:
     def welcome():
         page.goto(url, wait_until="networkidle")
         expect(page.locator("h1")).to_contain_text("值得学习的能力")
+        expect(page.get_by_text(MISSION, exact=True)).to_be_visible()
         assert not page.locator("main textarea").count()
         assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
 
@@ -121,6 +124,7 @@ with sync_playwright() as pw:
     home()
     assert not vault()
     click("关于知己")
+    expect(page.get_by_text(MISSION, exact=True)).to_be_visible()
     expect(page.locator("main")).to_contain_text("尚未经过临床评估")
     expect(page.locator("main")).to_contain_text(
         "正在使用本地版" if url.startswith("file:") else "下载本地版"

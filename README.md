@@ -6,7 +6,9 @@
 
 如果 AI 帮你早两小时做完工作，你想怎么过这两小时？
 
-我们希望知己能让你有余力照顾自己、爱身边的人、做愿意投入的事业。等你能自己拿主意，不再需要事事找 AI 确认，少打开几次知己也很好。
+我们最终希望培养的，不是一个越来越擅长分析自己的人，而是一个越来越了解自己、能够爱自己和他人、有能力追求自己的事业，也能自在享受生活的人。
+
+等你能自己拿主意，不再需要事事找 AI 确认，少打开几次知己也很好。
 
 ![知己初次访问：理念与使用引导](design/welcome.webp)
 
@@ -61,7 +63,7 @@ v0.3 是供成年人使用的自助预览版。自主梳理沿用预写问题。
 
 ## 本地版怎么用
 
-在 [Releases](https://github.com/Ouillon-Works/ZhiJi/releases/latest) 里下载 `ZhiJi-0.3.0.zip`（不是 GitHub 自动生成的 Source code）。完整解压，使用桌面版 Chrome 或 Edge 打开 `ZhiJi/index.html`。不需要安装开发工具。ZIP 不含模型，先另行下载上面的 `.gguf` 后，AI 也可以断网使用。
+在 [Releases](https://github.com/Ouillon-Works/ZhiJi/releases/latest) 里下载 `ZhiJi-0.3.1.zip`（不是 GitHub 自动生成的 Source code）。完整解压，使用桌面版 Chrome 或 Edge 打开 `ZhiJi/index.html`。不需要安装开发工具。ZIP 不含模型，先另行下载上面的 `.gguf` 后，AI 也可以断网使用。
 
 本地文件的存储行为因浏览器而异。请先用虚构内容试一次保存、关闭、重新打开和解锁。手记不在解压目录中。移动文件、改名、清理浏览器或更新版本前，请先导出备份。
 
@@ -89,7 +91,7 @@ python -X utf8 tests/model.py dist/Qwen3-1.7B-Q8_0.gguf --follow http://127.0.0.
 npm ci
 npm run engine
 npm run offline
-python -m zipfile -e dist/ZhiJi-0.3.0.zip dist/qa
+python -m zipfile -e dist/ZhiJi-0.3.1.zip dist/qa
 python -X utf8 -c "import pathlib, subprocess, sys; subprocess.check_call([sys.executable, 'tests/browser.py', pathlib.Path('dist/qa/ZhiJi/index.html').resolve().as_uri()])"
 ```
 
